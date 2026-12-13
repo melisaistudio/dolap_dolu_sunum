@@ -1,0 +1,4057 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1B4321">
+  <title>Dolap Dolu — Mutfak Asistanı</title>
+  <meta name="description" content="Doldur, tüket, ziyan etme. Dolabını, alışverişini ve mutfak bütçeni tek yerden yönet.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FAF6EC;
+      --surface-alt: #EFE7D4;
+      --card: #FFFDF9;
+      --line: #CFC6B2;
+      --ink: #1B241E;
+      --muted: #4E5A52;
+      --green: #1B4321;
+      --deep: #1B4321;
+      --forest: #143318;
+      --sage: #D8EDE0;
+      --sun: #F4976C;
+      --sun-soft: #FDE7DC;
+      --peach: #F4976C;
+      --peach-deep: #B85227;
+      --peach-soft: #FDE7DC;
+      --terracotta: #D95D39;
+      --coral: #E04D38;
+      --cobalt: #1E4E8C;
+      --plum: #5B4378;
+      --alarm: #991B1B;
+      --alarm-bg: #FECACA;
+      --alarm-line: #B91C1C;
+      --trash: #4B423B;
+      --trash-bg: #E8E2D7;
+      --trash-line: #8A7D70;
+      --display: 'Bricolage Grotesque', sans-serif;
+      --body: 'Source Sans 3', sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121814;
+      --surface: #1A221D;
+      --surface-alt: #212B25;
+      --card: #253029;
+      --line: #38473E;
+      --ink: #F2EFE7;
+      --muted: #A6B5AC;
+      --green: #6BC48A;
+      --deep: #D5EFE0;
+      --forest: #122E16;
+      --sage: #1E3326;
+      --sun: #F4976C;
+      --sun-soft: #362118;
+      --peach: #F4976C;
+      --peach-deep: #F8B696;
+      --peach-soft: #362118;
+      --terracotta: #E27252;
+      --coral: #E86452;
+      --cobalt: #4B7BEC;
+      --plum: #9A7BBF;
+      --alarm: #FCA5A5;
+      --alarm-bg: #6B1414;
+      --alarm-line: #EF4444;
+      --trash: #C5BBB0;
+      --trash-bg: #2C2723;
+      --trash-line: #5E544B;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15.5px/1.55 var(--body);
+      font-variant-numeric: tabular-nums;
+    }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2, h3, h4 {
+      font-family: var(--display);
+      line-height: 1.24;
+      color: var(--deep);
+    }
+    h1 { font-size: clamp(1.55rem, 5.6vw, 2.5rem); font-weight: 800; overflow-wrap: anywhere; }
+    h2 { font-size: 1.36rem; font-weight: 700; }
+    h3 { font-size: 1.08rem; font-weight: 700; }
+    h4 { font-size: 0.98rem; font-weight: 700; }
+    small, .small { font-size: 0.86rem; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+    button, summary, input, select, textarea { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+    input, textarea, select {
+      min-width: 0;
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      padding: 0.54rem 0.75rem;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--green); flex: none; }
+    a { color: inherit; }
+    svg { vertical-align: middle; }
+    .icon { width: 18px; height: 18px; flex: none; }
+    .muted { color: var(--muted); }
+
+    .wrap { width: min(1580px, calc(100% - 40px)); margin-inline: auto; }
+    .row, .actions { display: flex; align-items: center; gap: 0.6rem; }
+    .actions { flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .stack { display: grid; gap: 1.1rem; min-width: 0; }
+    .kicker { font-size: 0.84rem; font-weight: 700; color: var(--green); }
+
+    .btn {
+      display: inline-flex;
+      gap: 0.45rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.54rem 0.95rem;
+      min-height: 40px;
+      border: 1.5px solid var(--line);
+      border-bottom-width: 2.5px;
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      max-width: 100%;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--deep); background: var(--sage); transform: translateY(-1px); }
+
+    .primary, .primary:hover:not(:disabled),
+    html[data-theme="dark"] .primary, html[data-theme="dark"] .primary:hover:not(:disabled) {
+      background: #1B4321;
+      border-color: #112C15;
+      color: #FFFDF7;
+    }
+    .primary:hover:not(:disabled),
+    html[data-theme="dark"] .primary:hover:not(:disabled) { background: #23552A; }
+
+    .accent, .accent:hover:not(:disabled) {
+      background: #F4976C;
+      border-color: #C46337;
+      color: #261209;
+      font-weight: 700;
+    }
+    .accent:hover:not(:disabled) { background: #EE8454; }
+    html[data-theme="dark"] .accent, html[data-theme="dark"] .accent:hover:not(:disabled) {
+      background: #E58356;
+      border-color: #F4976C;
+      color: #1C0C05;
+    }
+    html[data-theme="dark"] .accent:hover:not(:disabled) { background: #F4976C; }
+
+    .text-btn { border: 0; background: none; color: var(--deep); padding: 0.25rem 0.35rem; font-size: 0.86rem; font-weight: 700; }
+    .text-btn:hover { text-decoration: underline; }
+    .icon-btn { padding: 0.4rem; min-width: 36px; min-height: 36px; }
+    .skip { position: absolute; left: 12px; top: -80px; background: var(--card); padding: 10px 14px; border: 2px solid var(--deep); border-radius: 10px; z-index: 300; }
+    .skip:focus { top: 12px; }
+
+    /* CHEF CURSOR FOLLOWER */
+    .chef-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #1B4321;
+      color: #FFFDF9;
+      border: 1.5px solid #F4976C;
+      border-radius: 999px;
+      padding: 4px 8px;
+      box-shadow: 0 4px 12px rgba(20, 42, 24, 0.26);
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.06s linear;
+      will-change: transform, opacity;
+    }
+    .chef-cursor.visible { opacity: 0.96; }
+    .chef-cursor svg { width: 16px; height: 16px; color: #F4976C; }
+    .chef-cursor span { font: 700 11px/1 var(--display); letter-spacing: 0.02em; }
+    @media (hover: none), (pointer: coarse) {
+      .chef-cursor { display: none !important; }
+    }
+
+    /* HEADER */
+    .top { position: sticky; top: 0; z-index: 90; background: #ECE4D0; border-bottom: 1.5px solid var(--line); }
+    html[data-theme="dark"] .top { background: #161D18; }
+    .top-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; min-height: 74px; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; justify-self: start; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 11px; background: #1B4321; color: #FFFDF9; border: 1.5px solid #112C15; display: grid; place-items: center; }
+    .brand strong { display: block; font: 800 1.24rem/1 var(--display); color: var(--deep); }
+    .brand small { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .nav { display: flex; gap: 0.5rem; justify-self: center; }
+    .nav button {
+      border: 1.5px solid var(--line);
+      border-bottom-width: 2.5px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.56rem 1.08rem;
+      border-radius: 11px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    .nav button:hover { background: var(--sage); border-color: var(--deep); }
+    .nav button[aria-current=page],
+    html[data-theme="dark"] .nav button[aria-current=page] {
+      background: #1B4321;
+      border-color: #112C15;
+      color: #FFFDF7;
+    }
+    .top-tools { display: flex; align-items: center; gap: 0.5rem; justify-self: end; }
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.36rem 0.8rem;
+      border-radius: 999px;
+      background: var(--sage);
+      border: 1.5px solid #5EA678;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--deep);
+    }
+
+    main { padding: 1.35rem 0 2.6rem; display: grid; gap: 1.3rem; }
+
+    /* HERO */
+    .hero {
+      border: 1.5px solid var(--line);
+      border-bottom-width: 3px;
+      border-radius: 16px;
+      padding: 1.45rem 1.8rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.5rem;
+      align-items: center;
+      background: var(--sun-soft);
+    }
+    .hero-dolap {
+      background: linear-gradient(135deg, #1B4321 0%, #15351A 60%, #0F2613 100%);
+      border-color: #0D2010;
+      color: #FFFDF9;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    html[data-theme="dark"] .hero-dolap {
+      background: linear-gradient(135deg, #102914 0%, #0C2010 60%, #08170B 100%);
+      border-color: #2B5934;
+      color: #F2EFE7;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .hero-dolap h1, html[data-theme="dark"] .hero-dolap h1 { color: #FFFDF9; }
+    .hero-dolap .kicker, html[data-theme="dark"] .hero-dolap .kicker { color: #F8AE8B; }
+    .hero-dolap .hero-copy p:last-child, html[data-theme="dark"] .hero-dolap .hero-copy p:last-child { color: rgba(255, 253, 249, 0.9); }
+
+    /* DOLAP ŞEFİ — CANLI ŞEFTALİ */
+    .hero-sef {
+      background: linear-gradient(135deg, #F6A47E 0%, #EE8658 100%);
+      border-color: #C46337;
+      color: #241007;
+    }
+    .hero-sef h1 { color: #241007; }
+    .hero-sef .kicker { color: #6E290D; }
+    .hero-sef .hero-copy p:last-child { color: rgba(36, 16, 7, 0.88); }
+    html[data-theme="dark"] .hero-sef {
+      background: linear-gradient(135deg, #3B2015 0%, #2B160E 100%);
+      border-color: #8F492B;
+      color: #FDE7DC;
+    }
+    html[data-theme="dark"] .hero-sef h1 { color: #FDE7DC; }
+    html[data-theme="dark"] .hero-sef .kicker { color: #F4976C; }
+    html[data-theme="dark"] .hero-sef .hero-copy p:last-child { color: rgba(253, 231, 220, 0.88); }
+
+    /* SEPET RAPORU — CANLI MÜRDÜM */
+    .hero-rapor {
+      background: linear-gradient(135deg, #5B4378 0%, #45315E 100%);
+      border-color: #312145;
+      color: #FFFDF9;
+    }
+    .hero-rapor h1 { color: #FFFDF9; }
+    .hero-rapor .kicker { color: #F8AE8B; }
+    .hero-rapor .hero-copy p:last-child { color: rgba(255, 253, 249, 0.9); }
+    html[data-theme="dark"] .hero-rapor {
+      background: linear-gradient(135deg, #271C36 0%, #1B1226 100%);
+      border-color: #5D437D;
+      color: #F2ECF9;
+    }
+    html[data-theme="dark"] .hero-rapor h1 { color: #F2ECF9; }
+    html[data-theme="dark"] .hero-rapor .kicker { color: #F4976C; }
+    html[data-theme="dark"] .hero-rapor .hero-copy p:last-child { color: rgba(242, 236, 249, 0.88); }
+
+    /* AYARLAR — AYARLAR GRİSİ (AÇIK VE KOYU MOD AYRI) */
+    .hero-ayarlar {
+      background: linear-gradient(135deg, #68706D 0%, #4E5653 100%);
+      border-color: #39403D;
+      color: #FFFDF9;
+    }
+    html[data-theme="dark"] .hero-ayarlar {
+      background: linear-gradient(135deg, #262B29 0%, #191D1B 100%);
+      border-color: #545E5A;
+      color: #ECEAE4;
+    }
+    .hero-ayarlar h1, html[data-theme="dark"] .hero-ayarlar h1 { color: #FFFDF9; }
+    .hero-ayarlar .kicker, html[data-theme="dark"] .hero-ayarlar .kicker { color: #F8AE8B; }
+    .hero-ayarlar .hero-copy p:last-child, html[data-theme="dark"] .hero-ayarlar .hero-copy p:last-child { color: rgba(255, 253, 249, 0.9); }
+
+    .hero-copy { display: grid; gap: 0.35rem; }
+    .hero-copy p:last-child { color: var(--muted); font-size: 0.96rem; }
+    .hero-art { width: 168px; height: 142px; justify-self: end; }
+    .hero-art svg { width: 100%; height: 100%; }
+
+    /* GENİŞ VE MODERN FİŞ OKUT & ORTAK DOLABA YÜKLE KARTLARI */
+    .receipt-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid rgba(255, 253, 247, 0.2);
+    }
+    .action-tile-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      padding: 1rem 1.2rem;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      border-bottom-width: 3.5px;
+      text-align: left;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .action-tile-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(14, 32, 16, 0.24);
+    }
+    @keyframes scanCardGlow {
+      0%, 100% {
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45), 0 0 0 0 rgba(59, 130, 246, 0.58);
+      }
+      50% {
+        box-shadow: 0 12px 30px rgba(29, 78, 216, 0.68), 0 0 0 7px rgba(96, 165, 250, 0);
+      }
+    }
+
+    .action-scan-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2563EB 0%, #3B82F6 52%, #1D4ED8 100%);
+      border-color: #DBEAFE;
+      border-width: 2px;
+      border-bottom-width: 4px;
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+      animation: scanCardGlow 2.4s ease-in-out infinite;
+    }
+    .action-scan-card:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.72);
+    }
+    @keyframes scanCardGlowDark {
+      0%, 100% {
+        box-shadow: 0 0 0 1.5px rgba(96, 165, 250, 0.72), 0 6px 18px rgba(30, 58, 138, 0.34);
+      }
+      50% {
+        box-shadow: 0 0 0 4.5px rgba(96, 165, 250, 0.24), 0 8px 22px rgba(37, 99, 235, 0.46);
+      }
+    }
+    html[data-theme="dark"] .action-scan-card {
+      background: linear-gradient(135deg, #122042 0%, #182B59 55%, #101D3B 100%);
+      border-color: #60A5FA;
+      border-width: 2px;
+      border-bottom-width: 3.5px;
+      color: #DBEAFE;
+      box-shadow: 0 0 0 1.5px rgba(96, 165, 250, 0.72), 0 6px 18px rgba(30, 58, 138, 0.34);
+      animation: scanCardGlowDark 2.6s ease-in-out infinite;
+    }
+    html[data-theme="dark"] .action-scan-card:hover {
+      background: linear-gradient(135deg, #172954 0%, #1D356E 55%, #15254A 100%);
+      border-color: #93C5FD;
+    }
+    .action-add-card {
+      background: #DBEAFE;
+      border-color: #60A5FA;
+      color: #1E3A8A;
+    }
+    .action-add-card:hover {
+      background: #CFE4FE;
+      border-color: #2563EB;
+    }
+    html[data-theme="dark"] .action-add-card {
+      background: #1B2840;
+      border-color: rgba(147, 197, 253, 0.32);
+      border-width: 1.5px;
+      border-bottom-width: 2.5px;
+      color: #CBD5E1;
+      box-shadow: none;
+    }
+    html[data-theme="dark"] .action-add-card:hover {
+      background: #223250;
+      border-color: rgba(147, 197, 253, 0.55);
+      color: #E2E8F0;
+    }
+    .action-tile-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .action-tile-icon svg { width: 24px; height: 24px; }
+    .action-scan-card .action-tile-icon {
+      background: #1E3A8A;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.28);
+    }
+    html[data-theme="dark"] .action-scan-card .action-tile-icon {
+      background: #0F172A;
+      color: #93C5FD;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+    }
+    .action-add-card .action-tile-icon {
+      background: #BFDBFE;
+      color: #1E3A8A;
+      border: 1px solid #93C5FD;
+    }
+    html[data-theme="dark"] .action-add-card .action-tile-icon {
+      background: #263859;
+      color: #93C5FD;
+      border-color: rgba(147, 197, 253, 0.28);
+    }
+    .action-add-card .action-tile-arrow {
+      background: rgba(30, 58, 138, 0.12);
+      color: #1E3A8A;
+    }
+    html[data-theme="dark"] .action-add-card .action-tile-arrow {
+      background: rgba(147, 197, 253, 0.14);
+      color: #BFDBFE;
+    }
+    .action-tile-body { flex: 1; min-width: 0; display: grid; gap: 0.16rem; }
+    .action-tile-body strong { font-family: var(--display); font-size: 1.08rem; font-weight: 800; line-height: 1.2; }
+    .action-tile-body small { font-size: 0.85rem; opacity: 0.86; line-height: 1.35; }
+    .action-tile-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(31, 26, 20, 0.08);
+      flex: none;
+    }
+
+    /* METRİKLER — RENKLİ VE CANLI KARTLAR */
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+    .metric {
+      display: flex;
+      gap: 0.9rem;
+      align-items: center;
+      text-align: left;
+      padding: 1rem 1.15rem;
+      border: 1.5px solid var(--line);
+      border-bottom-width: 3px;
+      border-radius: 14px;
+      background: var(--surface);
+      transition: transform 0.12s ease;
+    }
+    .metric:hover { transform: translateY(-1px); border-color: var(--deep); }
+    .metric-stock { background: #E3EFE7; border-color: #6FA682; }
+    .metric-alarm { background: linear-gradient(145deg, #F8B4B4 0%, #F19999 100%); border-color: #B91C1C; color: #7F1D1D; }
+    .metric-consumed { background: #E5E7EB; border-color: #9CA3AF; }
+    html[data-theme="dark"] .metric-stock { background: #1A2B20; border-color: #488A5F; }
+    html[data-theme="dark"] .metric-alarm { background: linear-gradient(145deg, #691414 0%, #4C0D0D 100%); border-color: #EF4444; color: #FFE6E2; }
+    html[data-theme="dark"] .metric-consumed { background: #262A30; border-color: #4B5563; }
+
+    .metric[aria-pressed=true] { outline: 2.5px solid var(--deep); outline-offset: 2px; }
+    .metric-alarm[aria-pressed=true] { outline-color: #EF4444; }
+    .metric > div {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .metric strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--deep);
+      margin: 0;
+    }
+    .metric-alarm strong { color: #991B1B; }
+    html[data-theme="dark"] .metric-alarm strong { color: #FFFDF7; }
+    .metric small {
+      display: block;
+      font-family: var(--body);
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-top: 0.14rem;
+    }
+    .metric-alarm small { color: #7F1D1D; }
+    html[data-theme="dark"] .metric-alarm small { color: #FFFDF7; }
+    .metric-alarm .muted { color: rgba(127, 29, 29, 0.88); }
+    html[data-theme="dark"] .metric-alarm .muted { color: rgba(255, 253, 247, 0.88); }
+    .metric .sub-line {
+      display: block;
+      font-family: var(--body);
+      font-size: 0.85rem;
+      font-weight: 400;
+      line-height: 1.35;
+      margin-top: 0.08rem;
+    }
+    .waste-highlight {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    html[data-theme="dark"] .waste-highlight {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .tile { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--card); border: 1.5px solid var(--line); color: var(--deep); }
+    .metric-alarm .tile { background: var(--card); border-color: #B91C1C; color: #991B1B; }
+    html[data-theme="dark"] .metric-alarm .tile { background: rgba(255, 253, 247, 0.14); border-color: #EF4444; color: #FFFDF7; }
+    .metric-consumed .tile { background: #F3F4F6; border-color: #9CA3AF; color: #374151; }
+    html[data-theme="dark"] .metric-consumed .tile { background: #374151; border-color: #6B7280; color: #E5E7EB; }
+
+    /* ANA KOLONLAR */
+    .columns { display: grid; grid-template-columns: minmax(0, 1fr) 385px; gap: 1.35rem; align-items: start; }
+
+    .urgent-strip {
+      background: linear-gradient(145deg, #F8B4B4 0%, #F19999 100%);
+      border: 2px solid #B91C1C;
+      border-left: 6px solid #991B1B;
+      border-bottom-width: 3px;
+      border-radius: 14px;
+      padding: 1.05rem;
+      margin-bottom: 1.1rem;
+    }
+    html[data-theme="dark"] .urgent-strip {
+      background: linear-gradient(145deg, #691414 0%, #4C0D0D 100%);
+      border-color: #EF4444;
+      border-left: 6px solid #DC2626;
+    }
+
+    .section-head { margin-bottom: 0.85rem; }
+
+    /* BUZDOLABI ANA GÖVDE — DOĞAL YUVARLATILMIŞ ÇERÇEVE */
+    .fridge-body {
+      background: #DCEBE2;
+      border: 2.5px solid #1B4321;
+      border-bottom-width: 4px;
+      border-radius: 18px;
+      padding: 1.1rem;
+    }
+    html[data-theme="dark"] .fridge-body { background: #17241C; border-color: #5EA678; }
+    .fridge-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1.5px dashed rgba(27, 67, 33, 0.35);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--deep);
+    }
+    .fridge-banner-title {
+      font-family: var(--display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--deep);
+    }
+    .separate-modules { margin-top: 1.15rem; display: grid; gap: 0.95rem; }
+
+    .shelf, .panel, .recipe {
+      border: 1.5px solid var(--line);
+      border-bottom-width: 3px;
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .shelf { padding: 1rem; margin-bottom: 0.9rem; }
+    .fridge-body .shelf:last-child, .separate-modules .shelf:last-child { margin-bottom: 0; }
+
+    /* ÇOĞUNLUK ÜRÜN KATEGORİSİNE GÖRE DİNAMİK RAF RENKLERİ (AÇIK + KOYU MOD) */
+    .shelf-tone-veg { background: #D9F2E2; border-color: #54A675; border-left: 5px solid #2E8552; }
+    .shelf-tone-veg .shelf-head .tile { background: #BCE6CC; border-color: #54A675; color: #195432; }
+
+    .shelf-tone-dairy { background: #E5F0FB; border-color: #6B9ED4; border-left: 5px solid #3574B8; }
+    .shelf-tone-dairy .shelf-head .tile { background: #CCE0F7; border-color: #6B9ED4; color: #1E497A; }
+
+    .shelf-tone-meat { background: #F6E6D4; border-color: #C48347; border-left: 5px solid #9C5A1E; }
+    .shelf-tone-meat .shelf-head .tile { background: #EBD0B3; border-color: #C48347; color: #6E3B0E; }
+
+    .shelf-tone-bakery { background: #FDF0D1; border-color: #D6A236; border-left: 5px solid #B57E10; }
+    .shelf-tone-bakery .shelf-head .tile { background: #FAE1A8; border-color: #D6A236; color: #754E00; }
+
+    .shelf-tone-freezer { background: #D8EEF7; border-color: #5AA3C2; border-left: 5px solid #257394; }
+    .shelf-tone-freezer .shelf-head .tile { background: #BCE2F2; border-color: #5AA3C2; color: #164C63; }
+
+    .shelf-tone-pantry { background: #F3E2CC; border-color: #BA8B57; border-left: 5px solid #8F5F2B; }
+    .shelf-tone-pantry .shelf-head .tile { background: #E8CEAD; border-color: #BA8B57; color: #633E16; }
+
+    .shelf-tone-utility { background: #E6E1F5; border-color: #9387BD; border-left: 5px solid #635596; border-style: dashed; border-left-style: solid; }
+    .shelf-tone-utility .shelf-head .tile { background: #D5CCF0; border-color: #9387BD; color: #433770; }
+
+    /* Koyu modda da raf renkleri belirgin şekilde korunur */
+    html[data-theme="dark"] .shelf-tone-veg { background: #182F22; border-color: #3D8C5E; border-left: 5px solid #52B87D; }
+    html[data-theme="dark"] .shelf-tone-veg .shelf-head .tile { background: #214230; border-color: #4CA370; color: #8CE0AF; }
+
+    html[data-theme="dark"] .shelf-tone-dairy { background: #192838; border-color: #4577AD; border-left: 5px solid #639FE0; }
+    html[data-theme="dark"] .shelf-tone-dairy .shelf-head .tile { background: #22384F; border-color: #568CC7; color: #9CC8F7; }
+
+    html[data-theme="dark"] .shelf-tone-meat { background: #2D2318; border-color: #9E6A38; border-left: 5px solid #D49455; }
+    html[data-theme="dark"] .shelf-tone-meat .shelf-head .tile { background: #3D2E1E; border-color: #BA7F45; color: #F2C08D; }
+
+    html[data-theme="dark"] .shelf-tone-bakery { background: #332916; border-color: #A67E2B; border-left: 5px solid #E3B044; }
+    html[data-theme="dark"] .shelf-tone-bakery .shelf-head .tile { background: #47381D; border-color: #C49635; color: #F7D17C; }
+
+    html[data-theme="dark"] .shelf-tone-freezer { background: #172B36; border-color: #3D82A1; border-left: 5px solid #5BB2D9; }
+    html[data-theme="dark"] .shelf-tone-freezer .shelf-head .tile { background: #1F3C4A; border-color: #4D98BA; color: #96DAF7; }
+
+    html[data-theme="dark"] .shelf-tone-pantry { background: #302418; border-color: #996E41; border-left: 5px solid #CC965C; }
+    html[data-theme="dark"] .shelf-tone-pantry .shelf-head .tile { background: #423120; border-color: #B5834E; color: #EBC194; }
+
+    html[data-theme="dark"] .shelf-tone-utility { background: #252036; border-color: #7366A3; border-left: 5px solid #9B8CD6; border-style: dashed; border-left-style: solid; }
+    html[data-theme="dark"] .shelf-tone-utility .shelf-head .tile { background: #332C4A; border-color: #8879BD; color: #C5B8F5; }
+
+    .shelf-tone-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--deep);
+    }
+
+    .shelf-head {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .shelf-head .tile { width: 40px; height: 40px; background: var(--card); border-radius: 10px; }
+    .shelf-meta { display: flex; align-items: center; gap: 0.45rem; }
+    .shelf-count {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 0.18rem 0.62rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--deep);
+      white-space: nowrap;
+    }
+    .collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.9rem;
+    }
+    .product {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      padding: 0.88rem;
+      border: 1.5px solid #C8BFA9;
+      border-bottom-width: 2.5px;
+      border-radius: 12px;
+      background: #FFFDF8;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    html[data-theme="dark"] .product {
+      background: #334239;
+      border-color: #54695C;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .product:hover { border-color: var(--deep); transform: translateY(-1px); }
+    .product-top { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0.55rem; align-items: start; }
+    .product-top .tile { width: 36px; height: 36px; border-radius: 9px; background: #EEF4EF; border-color: #B6CCB9; color: #1B4321; }
+    html[data-theme="dark"] .product-top .tile { background: #26332B; color: #A6DFBA; border-color: #4D6656; }
+    .product-meta { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .p-status { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
+
+    /* ETİKETLER */
+    .badge {
+      display: inline-flex;
+      gap: 0.3rem;
+      align-items: center;
+      padding: 0.22rem 0.58rem;
+      min-height: 27px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .fresh { background: #D8EDE0; color: #1B4321; border-color: #6FA682; }
+    html[data-theme="dark"] .fresh { background: #1E3828; color: #8CE0AF; border-color: #488A5F; }
+    .near { background: #FDE2D4; color: #8A3211; border-color: #E38459; }
+    html[data-theme="dark"] .near { background: #3D2216; color: #F8AE8B; border-color: #C46337; }
+    .critical { background: var(--alarm-bg); color: var(--alarm); border-color: var(--alarm-line); }
+    .trash-tag { background: var(--trash-bg); color: var(--trash); border-color: var(--trash-line); }
+    .storage-pill { background: var(--surface-alt); color: var(--deep); border-color: var(--line); }
+
+    .estimate { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    .food-note { font-size: 0.8rem; color: var(--deep); font-weight: 600; }
+    .food-note.urgent { color: var(--alarm); }
+    .product-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid rgba(86, 74, 62, 0.18); margin-top: auto; flex-wrap: wrap; }
+    .price { font-size: 0.9rem; font-weight: 700; color: var(--deep); }
+    .counter { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .counter .btn { width: 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 7px; }
+    .counter span { min-width: 1.3rem; text-align: center; font-weight: 700; font-size: 0.88rem; }
+    .consume { min-height: 28px; padding: 0.22rem 0.58rem; font-size: 0.8rem; background: var(--sage); border-color: #6FA682; color: var(--deep); border-radius: 7px; }
+    .waste-btn { min-height: 28px; padding: 0.22rem 0.52rem; font-size: 0.78rem; background: var(--trash-bg); border-color: var(--trash-line); color: var(--trash); border-radius: 7px; }
+    .waste-btn:hover:not(:disabled) { background: #DDD3C7; border-color: var(--trash); }
+    .shelf-note { margin-top: 0.68rem; padding-top: 0.5rem; border-top: 1px dashed rgba(86, 74, 62, 0.3); font-size: 0.82rem; color: var(--muted); }
+
+    /* SAĞ PANEL */
+    .panel { padding: 1.15rem; }
+    .panel-notices {
+      background-color: #FFFDF9;
+      background-image:
+        linear-gradient(90deg, transparent 34px, rgba(244, 151, 108, 0.45) 34px, rgba(244, 151, 108, 0.45) 36px, transparent 36px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(160, 152, 136, 0.24) 28px);
+      border: 1.5px solid #CFC6B2;
+      border-top: 8px solid #F4976C;
+      border-bottom-width: 3px;
+      box-shadow: 0 4px 12px rgba(27, 67, 33, 0.08);
+      position: relative;
+    }
+    html[data-theme="dark"] .panel-notices {
+      background-color: #221D1A;
+      background-image:
+        linear-gradient(90deg, transparent 34px, rgba(244, 151, 108, 0.32) 34px, rgba(244, 151, 108, 0.32) 36px, transparent 36px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(255, 255, 255, 0.06) 28px);
+      border-color: #543D32;
+      border-top: 8px solid #E58356;
+    }
+    .panel-notices .panel-heading {
+      padding-left: 28px;
+      border-bottom: 1.5px solid rgba(244, 151, 108, 0.45);
+      padding-bottom: 0.45rem;
+    }
+    .panel-shop { background: #E5F0E9; border-color: #7DB38F; }
+    html[data-theme="dark"] .panel-shop { background: #19241E; border-color: #3B5E48; }
+
+    .panel-heading { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem; }
+    .notice {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      padding: 0.62rem 0.7rem 0.62rem 0.65rem;
+      margin-left: 22px;
+      border-radius: 10px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid #E3C9BC;
+      margin-bottom: 0.55rem;
+    }
+    html[data-theme="dark"] .notice {
+      background: rgba(41, 33, 29, 0.94);
+      border-color: #5C4337;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--sun-soft);
+      border: 1px solid #E38459;
+      color: #8A3211;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex: none;
+    }
+    html[data-theme="dark"] .avatar {
+      color: #F8AE8B;
+      border-color: #C46337;
+    }
+
+    .list-line { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.52rem 0; border-bottom: 1px solid rgba(86, 74, 62, 0.2); }
+    .qty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 0.16rem 0.32rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .qty-mini {
+      border: 0;
+      background: transparent;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--deep);
+    }
+    .shop-form { display: grid; grid-template-columns: minmax(0, 1.4fr) 62px 84px 40px; gap: 0.4rem; margin-top: 0.75rem; }
+    .shop-form input, .shop-form select { padding: 0.46rem 0.5rem; font-size: 0.86rem; }
+
+    .market-box {
+      margin-top: 1rem;
+      padding: 0.95rem;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #FFF5EF 0%, #FDE7DC 100%);
+      border: 2px solid #E38459;
+      border-bottom-width: 3.5px;
+      display: grid;
+      gap: 0.6rem;
+      box-shadow: 0 6px 16px rgba(184, 82, 39, 0.12);
+    }
+    html[data-theme="dark"] .market-box {
+      background: linear-gradient(180deg, #2D1B14 0%, #22140E 100%);
+      border-color: #C46337;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+    .market-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1.5px dashed rgba(184, 82, 39, 0.35);
+    }
+    .market-box-title {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--display);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #7D2D0D;
+    }
+    html[data-theme="dark"] .market-box-title { color: #F8AE8B; }
+    .market-step-badge {
+      background: #1B4321;
+      color: #FFFDF9;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .market-step-badge {
+      background: #2C5E36;
+      color: #E3F5E9;
+    }
+    .market-card {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.68rem 0.78rem;
+      border: 1.5px solid #DFC4B6;
+      border-bottom-width: 2.5px;
+      border-radius: 11px;
+      background: #FFFDF9;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    html[data-theme="dark"] .market-card {
+      background: #1B211E;
+      border-color: #4A3830;
+    }
+    .market-card:hover {
+      transform: translateY(-1px);
+      border-color: #1B4321;
+    }
+    html[data-theme="dark"] .market-card:hover { border-color: #F4976C; }
+    .market-card.best {
+      background: #EAF6EE;
+      border-color: #5EA678;
+    }
+    html[data-theme="dark"] .market-card.best {
+      background: #192E22;
+      border-color: #4C9466;
+    }
+    .market-card.selected {
+      border: 2px solid #1B4321;
+      border-bottom-width: 3px;
+      box-shadow: 0 3px 10px rgba(27, 67, 33, 0.16);
+    }
+    html[data-theme="dark"] .market-card.selected {
+      border: 2px solid #F4976C;
+      border-bottom-width: 3px;
+      box-shadow: 0 3px 10px rgba(244, 151, 108, 0.2);
+    }
+    .market-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      background: var(--card);
+    }
+    .market-card.selected .market-radio {
+      border-color: #1B4321;
+      background: #1B4321;
+    }
+    html[data-theme="dark"] .market-card.selected .market-radio {
+      border-color: #F4976C;
+      background: #F4976C;
+    }
+    .market-radio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #FFFDF9;
+      display: none;
+    }
+    html[data-theme="dark"] .market-card.selected .market-radio-dot { background: #1B120D; }
+    .market-card.selected .market-radio-dot { display: block; }
+    .market-price-col {
+      text-align: right;
+      display: grid;
+      gap: 0.12rem;
+    }
+    .market-price { color: var(--deep); font-size: 0.96rem; font-weight: 800; white-space: nowrap; }
+    .market-diff { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .best-tag {
+      background: #F4976C;
+      color: #241007;
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .selected-market-pill {
+      background: #1B4321;
+      color: #FFFDF9;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+    }
+    html[data-theme="dark"] .selected-market-pill {
+      background: #F4976C;
+      color: #241007;
+    }
+
+    .history-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 1.2rem; }
+    .history-saved-section {
+      background: #E3EFE7;
+      border: 1.5px solid #6FA682;
+      border-bottom-width: 2.5px;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    html[data-theme="dark"] .history-saved-section {
+      background: #1A2B20;
+      border-color: #488A5F;
+    }
+    .history-wasted-section {
+      background: #E5E7EB;
+      border: 1.5px solid #9CA3AF;
+      border-bottom-width: 2.5px;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    html[data-theme="dark"] .history-wasted-section {
+      background: #262A30;
+      border-color: #4B5563;
+    }
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+    .history-card { background: var(--card); border: 1.5px solid #6FA682; border-left: 4px solid var(--green); border-radius: 11px; padding: 0.82rem; display: grid; gap: 0.38rem; }
+    html[data-theme="dark"] .history-card { background: #223529; border-color: #488A5F; border-left-color: #6BC48A; }
+    .waste-card { background: #F3F4F6; border: 1.5px solid #9CA3AF; border-left: 4px solid #4B5563; border-radius: 11px; padding: 0.82rem; display: grid; gap: 0.38rem; }
+    html[data-theme="dark"] .waste-card { background: #1F2328; border-color: #4B5563; border-left-color: #9CA3AF; }
+
+    .empty { padding: 0.88rem; border: 1.5px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 0.88rem; background: var(--card); }
+
+    /* DOLAP ŞEFİ */
+    .chef-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 1.35rem;
+      align-items: start;
+    }
+    .sticky-panel {
+      position: sticky;
+      top: 90px;
+      max-height: calc(100dvh - 108px);
+      overflow-y: auto;
+    }
+    .pillbar { display: flex; flex-wrap: wrap; gap: 0.36rem; margin-top: 0.32rem; }
+    .pill { border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); padding: 0.34rem 0.78rem; font-size: 0.84rem; font-weight: 600; }
+    .pill[aria-pressed=true],
+    html[data-theme="dark"] .pill[aria-pressed=true] { background: #1B4321; border-color: #112C15; color: #FFFDF7; }
+    .result-list { max-height: 265px; overflow: auto; border: 1.5px solid var(--line); border-radius: 10px; padding: 0.25rem 0.65rem; background: var(--card); }
+    .result-list label { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid rgba(86, 74, 62, 0.16); padding: 0.42rem 0; font-size: 0.88rem; }
+    .result-list label:last-child { border-bottom: 0; }
+    .result-list label span { display: grid; }
+
+    .chef-blank { display: grid; gap: 0.45rem; justify-items: center; text-align: center; padding: 2.5rem 1.2rem; background: var(--surface); border: 1.5px dashed var(--line); border-radius: 14px; }
+    .chef-blank > .tile { width: 54px; height: 54px; border-radius: 14px; background: var(--sun-soft); color: #9E3E16; }
+    html[data-theme="dark"] .chef-blank > .tile { color: #F8AE8B; }
+    .recipe { padding: 1.2rem; background: var(--card); border-left: 5px solid var(--green); }
+    .recipe-header-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 172px;
+      gap: 1rem;
+      align-items: start;
+    }
+    .recipe-thumb {
+      width: 172px;
+      height: 132px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--line);
+      background: var(--surface-alt);
+      display: block;
+    }
+    .recipe h4 { margin-top: 0.75rem; }
+    .recipe ol, .recipe ul { padding-left: 1.3rem; margin: 0.4rem 0; }
+    .recipe li { margin-bottom: 0.25rem; }
+    .recipe .kicker { margin-bottom: 0.22rem; }
+
+    .alt-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      background: var(--sun-soft);
+      border: 1.5px solid #E38459;
+      border-left: 5px solid #C46337;
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+    }
+    .alt-box .tile { width: 40px; height: 40px; border-radius: 10px; background: var(--card); color: #9E3E16; }
+    html[data-theme="dark"] .alt-box .tile { color: #F8AE8B; }
+    .unused-box {
+      border: 1.5px solid var(--trash-line);
+      border-left: 5px solid var(--trash);
+      padding: 0.95rem 1.1rem;
+      background: var(--surface);
+      border-radius: 12px;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.1rem;
+      margin-top: 0.8rem;
+      width: 100%;
+    }
+    .meal-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-bottom-width: 3px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .meal-card:hover { border-color: var(--deep); }
+    .meal-art { width: 100%; height: 168px; object-fit: cover; display: block; background: var(--surface-alt); }
+    .meal-body { padding: 0.9rem; display: grid; gap: 0.42rem; flex: 1; }
+    .meal-tag {
+      display: inline-block;
+      background: var(--sage);
+      color: var(--deep);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    /* SEPET RAPORU — SABİT YÜKSEKLİKLİ DAİRE GRAFİKLER (KAYMA VE KISALMA YOK) */
+    .report-top-three {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.66fr) minmax(0, 1.17fr) minmax(0, 1.17fr);
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+      align-items: stretch;
+    }
+    .hero-waste-card {
+      background: linear-gradient(155deg, #1B4321 0%, #112C15 100%);
+      border: 1.5px solid #0D2010;
+      border-bottom-width: 3px;
+      border-radius: 15px;
+      padding: 1.15rem;
+      display: grid;
+      align-content: space-between;
+      gap: 0.65rem;
+      color: #FFFDF9;
+      min-height: 356px;
+    }
+    html[data-theme="dark"] .hero-waste-card {
+      background: linear-gradient(155deg, #102614 0%, #09170B 100%);
+      border: 1.5px solid #2D5E36;
+      border-bottom-width: 3px;
+      border-radius: 15px;
+      padding: 1.15rem;
+      display: grid;
+      align-content: space-between;
+      gap: 0.65rem;
+      color: #F2EFE7;
+      min-height: 356px;
+    }
+    .hero-waste-card .kicker { color: #F8AE8B; }
+    .waste-big { font: 800 clamp(1.85rem, 2.5vw, 2.35rem)/1.05 var(--display); color: #FFFDF7; }
+    .waste-pill-box {
+      background: rgba(255, 253, 247, 0.14);
+      border: 1px solid rgba(255, 253, 247, 0.25);
+      border-radius: 10px;
+      padding: 0.62rem 0.75rem;
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+
+    .donut-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-bottom-width: 3px;
+      border-radius: 15px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+      min-height: 356px;
+      height: 100%;
+    }
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 152px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+      flex: 1;
+      min-height: 236px;
+    }
+    .donut-svg-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-svg { width: 152px; height: 152px; display: block; overflow: visible; flex: none; }
+    .donut-slice {
+      cursor: pointer;
+      transition: opacity 0.18s ease, stroke-width 0.18s ease;
+    }
+    .donut-slice:hover { opacity: 0.92; }
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.28rem;
+      height: 236px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      padding: 0.26rem 0.42rem;
+      border-radius: 7px;
+      border-bottom: 1px dashed rgba(86, 74, 62, 0.2);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+    .legend-row:hover { background: var(--card); }
+    .legend-row:last-child { border-bottom: 0; }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex: none;
+    }
+    .slice-detail-box {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 0.72rem 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      height: 236px;
+    }
+    .slice-detail-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      padding-top: 0.32rem;
+      padding-right: 4px;
+      border-top: 1px dashed rgba(86, 74, 62, 0.22);
+      font-size: 0.81rem;
+    }
+    .slice-detail-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* FİYAT HAFIZASI */
+    .price-panel { background: var(--surface); }
+    .table-wrap { overflow-x: auto; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+    .table-filters { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 0.65rem; margin-bottom: 0.75rem; }
+    table.main-table { border-collapse: collapse; width: 100%; text-align: left; font-size: 0.9rem; background: var(--card); }
+    table.main-table th, table.main-table td { padding: 0.68rem 0.85rem; border-bottom: 1px solid rgba(86, 74, 62, 0.18); }
+    table.main-table th { color: var(--deep); font-weight: 700; background: var(--sage); }
+    table.main-table td.num, table.main-table th.num { text-align: right; white-space: nowrap; }
+
+    /* AYARLAR — CANLI VE RENKLİ KARTLAR */
+    .setting-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; align-items: start; }
+    .setting-card-green { background: #E3EFE7; border-color: #6FA682; border-top: 5px solid #1B4321; }
+    .setting-card-amber { background: #FDE7DC; border-color: #E38459; border-top: 5px solid #F4976C; }
+    .setting-card-teal { background: #E5EDF8; border-color: #6B94CC; border-top: 5px solid #1E4E8C; }
+    .setting-card-sage { background: #EAF3EC; border-color: #7DB38F; border-top: 5px solid #2A6B39; }
+    .setting-card-legal { background: #EFEAF5; border-color: #9A82B8; border-top: 5px solid #5B4378; }
+    html[data-theme="dark"] .setting-card-green { background: #1A2920; border-color: #488A5F; border-top: 5px solid #6BC48A; }
+    html[data-theme="dark"] .setting-card-amber { background: #2B1C16; border-color: #B85227; border-top: 5px solid #F4976C; }
+    html[data-theme="dark"] .setting-card-teal { background: #172233; border-color: #3E669E; border-top: 5px solid #5B92DE; }
+    html[data-theme="dark"] .setting-card-sage { background: #1B2C21; border-color: #4D9668; border-top: 5px solid #6BC48A; }
+    html[data-theme="dark"] .setting-card-legal { background: #231C2B; border-color: #7A5E9C; border-top: 5px solid #9A7BBF; }
+
+    .setting-head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1.5px dashed rgba(86, 74, 62, 0.25);
+    }
+    .setting-head .tile { width: 40px; height: 40px; border-radius: 10px; }
+    .setting-card-green .setting-head .tile { background: #1B4321; color: #FFFDF9; border-color: #112C15; }
+    .setting-card-amber .setting-head .tile { background: #F4976C; color: #241007; border-color: #C46337; }
+    .setting-card-teal .setting-head .tile { background: #1E4E8C; color: #FFFDF9; border-color: #143663; }
+    .setting-card-sage .setting-head .tile { background: #2A6B39; color: #FFFDF9; border-color: #1B4321; }
+    .setting-card-legal .setting-head .tile { background: #5B4378; color: #FFFDF9; border-color: #3F2D54; }
+
+    .theme-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      background: var(--card);
+      padding: 0.36rem;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+    }
+    .theme-opt {
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      padding: 0.56rem 0.68rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      color: var(--muted);
+    }
+    .theme-opt[aria-pressed=true],
+    html[data-theme="dark"] .theme-opt[aria-pressed=true] {
+      background: #1B4321;
+      border-color: #112C15;
+      color: #FFFDF7;
+    }
+
+    .diet-grid { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: 0.28rem; }
+    .diet-chip {
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 0.36rem 0.78rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: transform 0.1s ease, background-color 0.14s ease;
+    }
+    .diet-chip:hover { border-color: var(--deep); }
+    .diet-chip[aria-pressed=true],
+    html[data-theme="dark"] .diet-chip[aria-pressed=true] { background: #1B4321; border-color: #112C15; color: #FFFDF7; box-shadow: 0 2px 6px rgba(27, 67, 33, 0.25); }
+    .allergy-chip[aria-pressed=true] { background: #B91C1C; border-color: #7F1D1D; color: #FFFDF7; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25); }
+    .diet-chip.other-chip[aria-pressed=true] { background: #F4976C; border-color: #C46337; color: #241007; }
+
+    .legal-list { display: grid; gap: 0.48rem; }
+    .legal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.62rem 0.8rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .legal-btn:hover { border-color: var(--deep); background: var(--sage); }
+    .legal-btn.danger { border-color: #DC2626; color: var(--alarm); background: var(--alarm-bg); }
+    .legal-btn.danger:hover { background: #FCA5A5; color: #7F1D1D; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    .footer-links button { border: 0; background: none; padding: 0; font-size: 0.82rem; font-weight: 600; color: var(--deep); text-decoration: underline; }
+
+    .ai-analysis-card {
+      background: var(--card);
+      border: 1.5px solid var(--green);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: grid;
+      gap: 0.3rem;
+      margin-top: 0.4rem;
+    }
+
+    .member-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.62rem;
+      padding: 0.52rem 0;
+      border-bottom: 1px solid rgba(86, 74, 62, 0.2);
+    }
+    .member-name-wrap { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .active-tag { background: var(--sage); color: var(--deep); font-size: 0.76rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; }
+
+    .field { display: grid; gap: 0.26rem; font-size: 0.88rem; font-weight: 700; }
+    .field small { font-weight: 500; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.62rem; }
+    .full { grid-column: 1 / -1; }
+    .footer { color: var(--muted); border-top: 1.5px solid var(--line); padding: 0.95rem 0 1.4rem; font-size: 0.84rem; background: #ECE4D0; }
+    html[data-theme="dark"] .footer { background: #161D18; }
+    .footer strong { color: var(--deep); }
+
+    dialog {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 0;
+      color: var(--ink);
+      width: min(620px, calc(100% - 24px));
+      max-height: calc(100dvh - 40px);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop { background: rgba(18, 22, 18, 0.55); }
+    .modal-head { position: sticky; top: 0; background: var(--surface); border-bottom: 1.5px solid var(--line); padding: 0.85rem 1.05rem; z-index: 1; }
+    .modal-body { padding: 1.05rem; }
+
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .upload-card {
+      border: 1.5px dashed var(--deep);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 1.25rem 0.95rem;
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 0.42rem;
+      cursor: pointer;
+    }
+    .upload-card:hover { background: var(--sage); }
+    .upload-card .tile { width: 46px; height: 46px; border-radius: 11px; background: var(--sun-soft); color: #9E3E16; }
+    html[data-theme="dark"] .upload-card .tile { color: #F8AE8B; }
+    .receipt { max-width: 375px; margin: 0 auto 0.85rem; padding: 0.85rem 1rem; background: var(--card); border: 1.5px dashed var(--line); border-radius: 10px; }
+    .receipt .kicker { text-align: center; margin-bottom: 0.35rem; }
+    .receipt-line { font: 500 0.84rem/1.65 var(--body); display: flex; justify-content: space-between; gap: 0.6rem; }
+    .scan-row { border-bottom: 1px solid var(--line); padding: 0.58rem 0; display: grid; gap: 0.4rem; }
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1.2rem;
+      max-width: min(400px, calc(100% - 32px));
+      padding: 0.72rem 0.96rem;
+      background: #1B4321;
+      color: #FFFDF9;
+      border: 1.5px solid #F4976C;
+      border-radius: 10px;
+      z-index: 300;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 1180px) {
+      .hero-dolap { grid-template-columns: 1fr; }
+      .hero-dolap .hero-art { display: none; }
+      .setting-grid, .meal-grid, .report-top-three { grid-template-columns: 1fr 1fr; }
+      .columns, .chef-layout { grid-template-columns: 1fr; }
+      .sticky-panel { position: static; max-height: none; }
+    }
+
+    @media (max-width: 720px) {
+      html, body { max-width: 100%; overflow-x: clip; }
+      body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); font-size: 15px; }
+      input, select, textarea { font-size: 16px; min-height: 42px; }
+      .wrap { width: calc(100% - 18px); }
+      main { padding: 0.95rem 0 1.8rem; gap: 1rem; }
+      .top-inner { grid-template-columns: 1fr auto; min-height: 58px; gap: 0.45rem; }
+      .brand strong { font-size: 1.06rem; }
+      .brand small { font-size: 0.7rem; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+      .member-pill { padding: 0.28rem 0.65rem; font-size: 0.78rem; }
+      .icon-btn { min-width: 40px; min-height: 40px; }
+
+      .nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 150;
+        background: var(--surface);
+        border-top: 1.5px solid var(--line);
+        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08);
+        padding: 0.34rem 0.35rem calc(0.34rem + env(safe-area-inset-bottom));
+        justify-content: space-around;
+        gap: 4px;
+      }
+      .nav button {
+        flex: 1;
+        flex-direction: column;
+        gap: 0.16rem;
+        padding: 0.34rem 0.16rem;
+        min-height: 52px;
+        font-size: 0.71rem;
+        line-height: 1.15;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: transparent;
+      }
+      .nav button[aria-current=page],
+      html[data-theme="dark"] .nav button[aria-current=page] {
+        background: #1B4321;
+        border-color: #112C15;
+        color: #FFFDF7;
+      }
+
+      .hero { grid-template-columns: 1fr; padding: 1rem 1.05rem; gap: 0.85rem; border-radius: 14px; }
+      .hero-copy p:last-child { font-size: 0.9rem; }
+      .hero-art { display: none; }
+      .receipt-actions { min-width: 0; grid-template-columns: 1fr; gap: 0.65rem; padding-top: 0.75rem; }
+      .action-tile-btn { padding: 0.82rem 0.9rem; gap: 0.75rem; min-height: 64px; }
+      .action-tile-icon { width: 42px; height: 42px; }
+      .action-tile-body strong { font-size: 1rem; }
+      .action-tile-body small { font-size: 0.8rem; }
+
+      .metrics { gap: 0.65rem; }
+      .metric { padding: 0.82rem 0.9rem; border-radius: 12px; }
+      .metric strong { font-size: 1.4rem; }
+
+      .fridge-body { padding: 0.8rem; border-radius: 14px; }
+      .fridge-banner { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+      .shelf { padding: 0.82rem; margin-bottom: 0.75rem; border-radius: 12px; }
+      .shelf-head { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0.55rem; }
+      .shelf-head .tile { width: 36px; height: 36px; }
+      .shelf-count { padding: 0.14rem 0.5rem; font-size: 0.75rem; }
+      .product { padding: 0.78rem; }
+      .product-footer { gap: 0.45rem; }
+      .counter .btn, .consume, .waste-btn { min-height: 34px; }
+
+      .panel { padding: 0.95rem; border-radius: 12px; }
+      .list-line { flex-wrap: wrap; gap: 0.45rem; }
+      .shop-form { grid-template-columns: 1fr 84px 96px; gap: 0.45rem; }
+      .shop-form input[name="name"] { grid-column: 1 / -1; }
+      .shop-form button[type="submit"] { grid-column: 1 / -1; width: 100%; min-height: 42px; }
+
+      .market-box { padding: 0.8rem; }
+      .market-card { padding: 0.62rem 0.68rem; gap: 0.5rem; }
+
+      .sticky-panel { position: static; max-height: none; }
+      .pill { padding: 0.4rem 0.75rem; min-height: 36px; }
+
+      .upload-grid, .setting-grid, .product-grid, .report-top-three, .meal-grid, .table-filters, .donut-wrap, .recipe-header-split, .form-grid { grid-template-columns: 1fr; }
+      .recipe-thumb { width: 100%; height: 176px; }
+      .meal-art { height: 158px; }
+      .donut-card, .hero-waste-card { min-height: auto; height: auto; padding: 1rem; }
+      .donut-svg-box { margin: 0 auto; padding-block: 0.25rem; }
+      .donut-legend, .slice-detail-box { height: auto; max-height: 220px; }
+      table.main-table th, table.main-table td { padding: 0.55rem 0.6rem; font-size: 0.84rem; }
+
+      .panel-notices { background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(180, 155, 115, 0.22) 28px); }
+      .panel-notices .panel-heading { padding-left: 0; }
+      .notice { margin-left: 0; }
+
+      .footer { padding: 0.85rem 0 calc(5.2rem + env(safe-area-inset-bottom)); }
+      .footer-links { gap: 0.55rem 0.9rem; }
+      .toast { bottom: calc(74px + env(safe-area-inset-bottom)); left: 10px; right: 10px; max-width: none; }
+      dialog {
+        width: calc(100% - 14px);
+        max-height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+        margin: 10px auto auto;
+        border-radius: 14px;
+      }
+      .modal-body { padding: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <div class="chef-cursor" id="chef-cursor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 13a4 4 0 1 1 2-7 4 4 0 0 1 8 0 4 4 0 1 1 2 7v7H6v-7Zm0 4h12"/>
+    </svg>
+    <span>Şef</span>
+  </div>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a href="#dolap" class="brand" aria-label="Dolap Dolu, ana sayfa">
+        <span class="brand-mark" id="brand-mark"></span>
+        <span><strong>Dolap Dolu</strong><small>Mutfak asistanı</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Ana menü"></nav>
+      <div class="top-tools" id="top-tools"></div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <section class="panel stack" style="margin-top:0.5rem;">
+      <h2>Uygulama önizlemesi bekleniyor</h2>
+      <p class="small">Bu ekranı iPhone’da dosya önizleyici (QuickLook) içinde açtıysanız, iOS güvenlik nedeniyle yerel HTML dosyalarında JavaScript’i engeller ve düğmeler çalışmaz.</p>
+      <p class="small muted">Tam etkileşimli kullanmak için sağ alttaki <strong>Paylaş</strong> simgesine basıp <strong>Safari’de Aç</strong> seçeneğini kullanın veya Netlify Drop / GitHub Pages üzerinden açın.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap row between" style="flex-wrap:wrap;gap:.65rem;">
+      <span><strong>Dolap Dolu</strong> · Doldur, tüket, ziyan etme.</span>
+      <div class="footer-links">
+        <button type="button" data-act="legal-modal" data-id="contact">Bize Ulaşın &amp; Destek</button>
+        <button type="button" data-act="legal-modal" data-id="kvkk">KVKK Aydınlatma Metni</button>
+        <button type="button" data-act="legal-modal" data-id="privacy">Gizlilik &amp; Çerez Tercihleri</button>
+        <button type="button" data-act="legal-modal" data-id="terms">Kullanım Koşulları &amp; Açık Rıza</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="modal-head row between">
+      <h2 id="dialog-title"></h2>
+      <button class="btn icon-btn" type="button" data-act="close" aria-label="Kapat">✕</button>
+    </div>
+    <div class="modal-body" id="dialog-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+    <script>
+    window.__dolapBootOk = false;
+    window.addEventListener('error', function (ev) {
+      if (window.__dolapBootOk) return;
+      var m = document.getElementById('main');
+      if (m) {
+        m.innerHTML = '<section class="panel stack" style="margin-top:1rem;">' +
+          '<h2>Sayfa başlatılırken hata oluştu</h2>' +
+          '<p class="small muted">' + String((ev && ev.message) || 'Bilinmeyen hata') + '</p>' +
+          '<p class="small muted">Satır: ' + String((ev && ev.lineno) || '-') + '</p>' +
+          '<button type="button" class="btn primary" onclick="location.reload()">Yeniden dene</button>' +
+          '</section>';
+      }
+    });
+  </script>
+<script>
+    'use strict';
+
+    const icons = {
+      fridge: 'M7 3h10a2 2 0 0 1 2 2v15H5V5a2 2 0 0 1 2-2Zm-2 7h14M8 6v2m0 5v4m-1 3v2m10-2v2',
+      chef: 'M6 13a4 4 0 1 1 2-7 4 4 0 0 1 8 0 4 4 0 1 1 2 7v7H6v-7Zm0 4h12M9 12v2m6-2v2',
+      chart: 'M4 3v17h17M8 16v-4m5 4V8m5 8V5',
+      settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4',
+      receipt: 'M5 3l2 1 2-1 3 1 3-1 2 1 2-1v18l-2-1-2 1-3-1-3 1-2-1-2 1V3Zm3 5h8m-8 4h8m-8 4h5',
+      plus: 'M12 5v14M5 12h14',
+      arrow: 'm9 6 6 6-6 6',
+      bell: 'M18 8a6 6 0 1 0-12 0c0 6-2 7-2 8h16c0-1-2-2-2-8Zm-8 11a2 2 0 0 0 4 0',
+      box: 'm3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10M7.5 5l9 4',
+      check: 'M20 12a8 8 0 1 1-4-7m-6 7 3 3 8-9',
+      cart: 'M3 4h2l2 11h12l2-8H6m2 12h1m8 0h1',
+      pot: 'M3 10h18M5 10v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8m-9-3V5h4v2M2 13h3m14 0h3',
+      meat: 'M8 16c-1 1-3 1-4 0s-1-3 0-4l7-7a5 5 0 1 1 7 7l-7 5c-1 1-2 1-3-1Zm0 0-2 3m1-2 2 2m6-12v2',
+      bread: 'M4 19V11a4 4 0 0 1 1-7h14a4 4 0 0 1 1 7v8H4Zm5-9 1-1m4 5 1-1',
+      leaf: 'M5 19C5 8 13 4 21 4c0 9-4 15-12 15H5Zm-2 2L16 9',
+      snow: 'M12 2v20M3.3 7l17.4 10m0-10L3.3 17M9 4l3 3 3-3m-6 16 3-3 3 3',
+      jar: 'M8 7V4h8v3M7 7h10l2 3v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9l2-3Zm-2 6h14m-14 4h14',
+      bottle: 'M10 3h4v5l3 4v8H7v-8l3-4V3ZM7 14h10',
+      clean: 'M9 7V4h8m-5 0v4l4 4v8H6v-8l3-5m-3 7h10m4-6 2 1m-2-5h2',
+      trash: 'M4 6h16m-10-2h4m-8 2 1 14h10l1-14m-8 4v6m4-6v6',
+      spark: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z',
+      egg: 'M12 3c4 0 7 7 7 11a7 7 0 1 1-14 0c0-4 3-11 7-11Z',
+      carrot: 'M16.5 3.5c1.5 1.5 1.5 4 0 5.5L8 17.5 4.5 19.5l2-3.5L15 7.5c1.5-1.5 1.5-4 0-5.5ZM15 4l2-2m-1 4 3-1',
+      bag: 'M6 7h12l1 13H5L6 7Zm3 0V5a3 3 0 0 1 6 0v2',
+      chevDown: 'm6 9 6 6 6-6',
+      chevRight: 'm9 6 6 6-6 6',
+      sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
+      moon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z',
+      share: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4m4-4v13',
+      edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z',
+      camera: 'M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+      upload: 'M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 4v12m-4-8 4-4 4 4',
+      shield: 'M12 3l7 3v6c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V6l7-3Zm-2.5 9 2 2 3.5-4',
+      mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 2 8 6 8-6',
+      download: 'M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 4v12m-4-4 4 4 4-4',
+      doc: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 1v5h5M9 13h6m-6 4h4'
+    };
+
+    const icon = name => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name] || icons.box}"/></svg>`;
+
+    function smartProductIcon(item) {
+      const n = norm(item.name);
+      if (n.includes('sut') || n.includes('ayran') || n.includes('kefir')) return 'bottle';
+      if (n.includes('yumurta')) return 'egg';
+      if (n.includes('havuc') || n.includes('patates') || n.includes('kabak')) return 'carrot';
+      if (n.includes('maydanoz') || n.includes('roka') || n.includes('marul') || n.includes('ispanak')) return 'leaf';
+      if (n.includes('ekmek') || n.includes('simit') || n.includes('pogaca')) return 'bread';
+      if (n.includes('corba') || n.includes('yemek') || n.includes('pilav')) return 'pot';
+      if (n.includes('tavuk') || n.includes('kiyma') || n.includes('et') || n.includes('balik')) return 'meat';
+      if (n.includes('bezelye') || n.includes('dondur')) return 'snow';
+      if (n.includes('cop') || n.includes('deterjan') || n.includes('sabun')) return 'clean';
+      if (n.includes('yogurt') || n.includes('peynir') || n.includes('salca') || n.includes('mercimek') || n.includes('bulgur') || n.includes('puding')) return 'jar';
+      return item.glyph || 'box';
+    }
+
+    /* KULLANICI GÖRSELİNDEKİ ORİJİNAL RETRO BUZDOLABI ÇİZİMİ */
+    const heroArtFridge = () => `<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 152" fill="none">
+      <circle cx="90" cy="68" r="64" stroke="#FFFDF7" stroke-opacity="0.16" stroke-width="1"/>
+      <circle cx="90" cy="68" r="50" stroke="#FFFDF7" stroke-opacity="0.24" stroke-width="1"/>
+      <rect x="60" y="12" width="60" height="106" rx="10" stroke="#FFFDF7" stroke-width="2.1"/>
+      <rect x="65" y="17" width="50" height="96" rx="7" stroke="#FFFDF7" stroke-opacity="0.88" stroke-width="1.3"/>
+      <line x1="65" y1="54" x2="115" y2="54" stroke="#FFFDF7" stroke-width="1.8"/>
+      <!-- Üst bölme ürünleri -->
+      <rect x="72" y="39" width="8" height="15" stroke="#FFFDF7" stroke-width="1.4"/>
+      <path d="M87 54V35l2-4v-5h4v5l2 4v19" stroke="#FFFDF7" stroke-width="1.4"/>
+      <rect x="100" y="42" width="10" height="12" stroke="#FFFDF7" stroke-width="1.4"/>
+      <!-- Orta bölme ürünleri -->
+      <line x1="65" y1="84" x2="115" y2="84" stroke="#FFFDF7" stroke-width="1.5"/>
+      <rect x="72" y="75" width="18" height="9" stroke="#FFFDF7" stroke-width="1.4"/>
+      <rect x="97" y="70" width="9" height="14" stroke="#FFFDF7" stroke-width="1.4"/>
+      <!-- Sebzelik çekmecesi -->
+      <rect x="73" y="92" width="34" height="14" rx="1.5" stroke="#FFFDF7" stroke-width="1.4"/>
+      <rect x="81" y="96" width="18" height="6" stroke="#FFFDF7" stroke-opacity="0.7" stroke-width="1.1"/>
+      <!-- Ayaklar -->
+      <path d="M68 118v4h5v-4M107 118v4h5v-4" stroke="#FFFDF7" stroke-width="1.6"/>
+      <text x="90" y="142" fill="#FFFDF7" fill-opacity="0.85" font-family="Source Sans 3, sans-serif" font-size="8.2" font-weight="700" letter-spacing="1.1" text-anchor="middle">DOLAP DOLU · MUTFAK DEFTERİ</text>
+    </svg></div>`;
+
+    const heroArtChef = () => `<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 120" fill="none">
+      <path d="M52 72a20 20 0 1 1 10-35 20 20 0 0 1 40 0 20 20 0 1 1 10 35v28H52V72Zm0 18h60" stroke="#1B4321" stroke-width="2" fill="#FFFDF9" stroke-linecap="round"/>
+    </svg></div>`;
+
+    const heroArtReport = () => `<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 120" fill="none">
+      <rect x="48" y="60" width="18" height="42" rx="5" fill="#F4976C"/>
+      <rect x="78" y="40" width="18" height="62" rx="5" fill="#FFFDF9"/>
+      <rect x="108" y="22" width="18" height="80" rx="5" fill="#78C293"/>
+    </svg></div>`;
+
+    const defaultFridgeShelves = [
+      { code: 'top', title: 'Üst raf', desc: 'Süt ürünleri ve kahvaltılıklar', glyph: 'bottle', cls: 'shelf-top', group: 'fridge' },
+      { code: 'middle', title: 'Orta raf (0°C)', desc: 'Et, tavuk, balık ve şarküteri', glyph: 'meat', cls: 'shelf-middle', group: 'fridge' },
+      { code: 'bottom', title: 'Alt raf', desc: 'Unlu mamuller, soslar ve içecekler', glyph: 'bread', cls: 'shelf-bottom', group: 'fridge' },
+      { code: 'veg', title: 'Sebzelik', desc: 'Taze sebze ve yeşillikler', glyph: 'leaf', cls: 'shelf-veg', group: 'fridge' }
+    ];
+
+    const defaultSeparateShelves = [
+      { code: 'freezer', title: 'Buzluk', desc: 'Derin dondurucu (uzatılmış raf ömrü)', glyph: 'snow', cls: 'shelf-freezer', group: 'separate' },
+      { code: 'pantry', title: 'Kiler ve kuru gıda', desc: 'Bakliyat, makarna ve baharat', glyph: 'jar', cls: 'shelf-pantry', group: 'separate' },
+      { code: 'utility', title: 'Temizlik ve genel ihtiyaçlar', desc: 'Ev ve temizlik ürünleri (SKT yerine alış tarihi)', glyph: 'clean', cls: 'shelf-utility', group: 'separate' }
+    ];
+
+    const tabs = {
+      dolap: ['Ortak dolap', 'fridge'],
+      sef: ['Dolap şefi', 'chef'],
+      rapor: ['Sepet raporu', 'chart'],
+      ayarlar: ['Ayarlar', 'settings']
+    };
+
+    const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+    const methods = ['Farketmez', 'Ocak', 'Fırın', 'Tava', 'Tencere', 'Airfryer'];
+
+    const dietOptions = [
+      'Standart / Dengeli',
+      'Vejetaryen',
+      'Vegan',
+      'Pesketaryen',
+      'Ketojenik',
+      'Düşük karbonhidrat',
+      'Glütensiz',
+      'Laktozsuz',
+      'Akdeniz tipi',
+      'Yüksek protein'
+    ];
+
+    const allergyChips = [
+      { id: 'sut', label: 'Süt / Laktoz' },
+      { id: 'gluten', label: 'Glüten / Buğday' },
+      { id: 'yumurta', label: 'Yumurta' },
+      { id: 'kuruyemis', label: 'Kuruyemiş / Fındık' },
+      { id: 'balik', label: 'Balık / Deniz ürünleri' },
+      { id: 'soya', label: 'Soya' },
+      { id: 'susam', label: 'Susam / Tahin' },
+      { id: 'domates', label: 'Domates / Asidik' }
+    ];
+
+    const fallbackFoodSvg = (bg, accent, name) => {
+      const cleanName = name.replace(/&/g, 've');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+        <rect width="600" height="320" fill="${bg}"/>
+        <circle cx="300" cy="150" r="95" fill="#FFFDF9" stroke="${accent}" stroke-width="8"/>
+        <circle cx="275" cy="135" r="24" fill="${accent}"/>
+        <circle cx="325" cy="145" r="20" fill="#2E7A34"/>
+        <circle cx="298" cy="175" r="18" fill="#F4976C"/>
+        <text x="300" y="285" font-family="sans-serif" font-size="18" font-weight="bold" fill="#221D18" text-anchor="middle">${cleanName}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    };
+
+    const chefCarouselMeals = [
+      {
+        id: 'm1',
+        meal: 'Akşam yemeği',
+        title: 'Fırında sebzeli tavuk göğsü',
+        time: '35 dk',
+        uses: ['Tavuk göğsü', 'Kabak', 'Havuç', 'Patates'],
+        img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=700&q=80',
+        fallback: fallbackFoodSvg('#FBE9BD', '#D99B26', 'Fırında sebzeli tavuk göğsü'),
+        ingredients: ['300 g tavuk göğsü', '1 adet kabak', '1 adet havuç', '1 adet patates', '1 yemek kaşığı zeytinyağı, kekik'],
+        steps: ['Fırını 200 °C’ye ısıtın.', 'Tavuk ve sebzeleri eşit büyüklükte doğrayıp yağlı kâğıt serili tepsiye yayın.', '30–35 dakika üzeri kızarana kadar pişirin.']
+      },
+      {
+        id: 'm2',
+        meal: 'Kahvaltı',
+        title: 'Maydanozlu köy yumurtası omleti',
+        time: '10 dk',
+        uses: ['Köy yumurtası', 'Maydanoz', 'Ekşi mayalı ekmek'],
+        img: 'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=700&q=80',
+        fallback: fallbackFoodSvg('#DCEBD3', '#3A8E40', 'Maydanozlu köy omleti'),
+        ingredients: ['2 adet köy yumurtası', '1 tutam ince kıyılmış maydanoz', '1 dilim ekşi mayalı ekmek'],
+        steps: ['Yumurtaları kıyılmış maydanozla çırpın.', 'Isıtılmış yapışmaz tavada kısık ateşte iki yüzünü pişirin.', 'Kızarmış ekşi mayalı ekmek ile servis edin.']
+      },
+      {
+        id: 'm3',
+        meal: 'Öğle yemeği',
+        title: 'Ev yoğurtlu kabak ve havuç tarator',
+        time: '15 dk',
+        uses: ['Ev yoğurdu', 'Kabak', 'Havuç'],
+        img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80',
+        fallback: fallbackFoodSvg('#FADBD8', '#B82525', 'Ev yoğurtlu kabak ve havuç tarator'),
+        ingredients: ['200 g kabak', '150 g havuç', '150 g ev yoğurdu', '1 diş sarımsak'],
+        steps: ['Kabak ve havucu rendeleyip tavada 6–7 dakika soteleyin.', 'Soğuyan sebzeleri çırpılmış ev yoğurdu ile harmanlayın.', 'Üzerine maydanoz serperek servis edin.']
+      },
+      {
+        id: 'm4',
+        meal: 'Akşam yemeği',
+        title: 'Kıymalı ve bezelyeli bulgur pilavı',
+        time: '25 dk',
+        uses: ['Dana kıyma', 'Bulgur', 'Bezelye', 'Domates salçası'],
+        img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=80',
+        fallback: fallbackFoodSvg('#F2E3CE', '#B67B3A', 'Kıymalı ve bezelyeli bulgur pilavı'),
+        ingredients: ['150 g dana kıyma', '1 su bardağı bulgur', '100 g bezelye', '1 tatlı kaşığı domates salçası', '2 su bardağı sıcak su'],
+        steps: ['Tencerede kıymayı kavurup salçayı ekleyin.', 'Yıkanmış bulgur ve bezelyeyi ilave edip 2 dakika çevirin.', 'Sıcak suyunu ekleyip kısık ateşte 15 dakika demlendirin.']
+      }
+    ];
+
+    const money = value => `${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} TL`;
+    const numeric = value => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(value);
+    const esc = value => String((value !== null && value !== undefined ? value : '')).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const norm = value => String((value !== null && value !== undefined ? value : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/İ/g, 'i').trim();
+    const capitalize = str => str ? str.charAt(0).toLocaleUpperCase('tr-TR') + str.slice(1) : '';
+    const day = (offset = 0, date = new Date()) => {
+      const value = new Date(date);
+      value.setDate(value.getDate() + offset);
+      return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+    };
+    const dateLabel = value => value ? new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+    const left = value => value ? Math.round((Date.parse(`${value}T00:00:00Z`) - Date.parse(`${day()}T00:00:00Z`)) / 86400000) : Infinity;
+    const daysSince = value => value ? Math.round((Date.parse(`${day()}T00:00:00Z`) - Date.parse(`${value}T00:00:00Z`)) / 86400000) : 999;
+    const id = () => ((typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+    const amount = item => `${numeric(item.qty)} ${item.unit}`;
+    const basis = item => item.unit === 'g' ? item.price * 1000 / item.qty : item.unit === 'kg' ? item.price / item.qty : item.price;
+    const basisName = item => ['g', 'kg'].includes(item.unit) ? 'kg' : item.unit === 'adet' ? 'adet' : 'paket';
+    const lineTotal = item => item.unit === 'adet' ? item.price * item.qty : item.price;
+    const freezerDays = { top: 45, middle: 60, bottom: 30, veg: 45, freezer: 90, pantry: 240 };
+
+    const receipt = [
+      ['Günlük süt', 'top', 2, 'adet', 36.75, 5, 'bottle'],
+      ['Kabak', 'veg', 680, 'g', 31.50, 4, 'carrot'],
+      ['Tavuk göğsü', 'middle', 500, 'g', 104.95, 2, 'meat'],
+      ['Domates salçası', 'bottom', 1, 'paket', 49.90, 35, 'jar']
+    ];
+
+    function demo() {
+      const rows = [
+        ['Ev yoğurdu', 'top', 1, 'paket', 79.90, 0, 'jar', 'Ayşe'],
+        ['Günlük süt', 'top', 2, 'adet', 36.75, 2, 'bottle', 'Ayşe'],
+        ['Köy yumurtası', 'top', 6, 'adet', 8.75, 8, 'egg', 'Deniz'],
+        ['Labne peynir', 'top', 400, 'g', 68.50, 1, 'jar', 'Ayşe'],
+        ['Tavuk göğsü', 'middle', 500, 'g', 104.95, 1, 'meat', 'Deniz'],
+        ['Dana kıyma', 'middle', 350, 'g', 197.75, 2, 'meat', 'Ayşe'],
+        ['Ekşi mayalı ekmek', 'bottom', 1, 'paket', 49.50, 3, 'bread', 'Deniz'],
+        ['Domates salçası', 'bottom', 1, 'paket', 49.90, 32, 'jar', 'Ayşe'],
+        ['Maydanoz', 'veg', 1, 'paket', 14.75, 1, 'leaf', 'Deniz'],
+        ['Kabak', 'veg', 680, 'g', 31.50, 4, 'carrot', 'Ayşe'],
+        ['Havuç', 'veg', 520, 'g', 19.25, 6, 'carrot', 'Deniz'],
+        ['Patates', 'veg', 1.2, 'kg', 38.90, 12, 'carrot', 'Deniz'],
+        ['Bezelye', 'freezer', 450, 'g', 54.75, 90, 'snow', 'Ayşe'],
+        ['Kırmızı mercimek', 'pantry', 1, 'kg', 92.50, 240, 'jar', 'Deniz'],
+        ['Bulgur', 'pantry', 750, 'g', 36.25, 180, 'jar', 'Deniz'],
+        ['Kakaolu puding', 'pantry', 1, 'paket', 24.50, 210, 'jar', 'Ayşe'],
+        ['Çöp poşeti', 'utility', 2, 'adet', 28.50, null, 'clean', 'Ayşe']
+      ];
+      const stock = rows.map(([name, shelf, qty, unit, price, expires, glyph, member], index) => ({
+        id: `s${index}`,
+        name,
+        shelf,
+        qty,
+        unit,
+        price,
+        expires: expires === null ? '' : day(expires),
+        glyph,
+        member,
+        bought: day(-1 - index % 4),
+        estimated: expires !== null,
+        used: 0
+      }));
+
+      const realisticDeltas = [0.068, -0.042, 0.031, 0.0, -0.055, 0.084, 0.025, -0.038, 0.092, -0.071, 0.041, -0.029, 0.018, 0.052, -0.015, 0.037, 0.0];
+      const prices = stock.flatMap((item, index) => {
+        const delta = realisticDeltas[index % realisticDeltas.length];
+        const prevPrice = Math.round((item.price / (1 + delta)) * 100) / 100;
+        const octPrice = Math.round((prevPrice * 0.96) * 100) / 100;
+        return [
+          {
+            ...item,
+            id: `p${index}-12`,
+            bought: `2026-12-${String(2 + (index % 9)).padStart(2, '0')}`,
+            market: ['Migros', 'Mahalle Pazarı', 'Şok', 'CarrefourSA'][index % 4],
+            price: item.price
+          },
+          {
+            ...item,
+            id: `p${index}-11`,
+            bought: `2026-11-${String(4 + (index % 20)).padStart(2, '0')}`,
+            market: ['Migros', 'Mahalle Pazarı', 'Şok', 'CarrefourSA'][(index + 1) % 4],
+            price: prevPrice
+          },
+          {
+            ...item,
+            id: `p${index}-10`,
+            bought: `2026-10-${String(6 + (index % 18)).padStart(2, '0')}`,
+            market: ['Migros', 'Mahalle Pazarı', 'Şok', 'CarrefourSA'][(index + 2) % 4],
+            price: octPrice
+          }
+        ];
+      });
+
+      const history = [
+        ['Beyaz peynir', 'top', 1, 'paket', 110.50, 'Ayşe', -2, 110.50],
+        ['Muz', 'veg', 1, 'kg', 49.90, 'Deniz', -4, 49.90],
+        ['Süzme yoğurt', 'top', 1, 'paket', 67.50, 'Deniz', -6, 67.50]
+      ].map(([name, shelf, qty, unit, price, member, offset, saved], index) => ({
+        id: `h${index}`,
+        name,
+        shelf,
+        qty,
+        unit,
+        price,
+        member,
+        consumed: day(offset),
+        saved
+      }));
+
+      const wasted = [
+        { id: 'w0', name: 'Roka demeti', shelf: 'veg', qty: 1, unit: 'paket', price: 18.50, member: 'Deniz', wastedDate: day(-3), reason: 'Tarihi geçti / bozuldu' }
+      ];
+
+      return {
+        version: 10,
+        stock,
+        prices,
+        history,
+        wasted,
+        shelves: [...defaultFridgeShelves, ...defaultSeparateShelves],
+        list: [
+          { id: 'lh0', name: 'Beyaz peynir', qty: 1, unit: 'Paket', source: 'Bu hafta tüketilenlerden' },
+          { id: 'lh1', name: 'Muz', qty: 1, unit: 'Kg', source: 'Bu hafta tüketilenlerden' },
+          { id: 'lh2', name: 'Süzme yoğurt', qty: 1, unit: 'Paket', source: 'Bu hafta tüketilenlerden' },
+          { id: 'lh3', name: 'Patates', qty: 1, unit: 'Kg', source: 'Elle eklendi' }
+        ],
+        notices: [
+          { member: 'Ayşe', product: 'Günlük süt', action: 'aldı, senin almana gerek yok.', date: day(-1) },
+          { member: 'Deniz', product: 'Havuç ve patatesi', action: 'sebzeliğe yerleştirdi.', date: day(-2) }
+        ],
+        settings: {
+          theme: 'light',
+          members: ['Ayşe', 'Deniz'],
+          active: 'Ayşe',
+          inviteCode: 'DLP-4829',
+          shopping: 6,
+          diets: ['Standart / Dengeli'],
+          allergies: [],
+          customDietText: '',
+          customDietAnalysis: null
+        }
+      };
+    }
+
+    const key = 'dolap-dolu-v10';
+    const read = () => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+    let snapshot = read();
+    let state = (snapshot && snapshot.data && snapshot.data.version === 10) ? snapshot.data : demo();
+
+    let toastTimer;
+    let filter = 'all';
+    let method = 0;
+    let selected = new Set();
+    let extras = '';
+    let generated = false;
+    let priceQuery = '';
+    let marketFilter = '';
+    let selectedMonth = '';
+    let selectedMarketIndex = 0;
+    let customDietOpen = Boolean(state.settings.customDietText);
+    let collapsedShelves = new Set();
+    let selectedChartSlice = { monthly: null, yearly: null };
+
+    const getTab = () => { const h = location.hash.slice(1); return Object.prototype.hasOwnProperty.call(tabs, h) ? h : 'dolap'; };
+    const main = document.querySelector('#main');
+    const nav = document.querySelector('#nav');
+    const topTools = document.querySelector('#top-tools');
+    const dialog = document.querySelector('#dialog');
+
+    function getAllShelvesMap() {
+      const map = {};
+      (state.shelves || [...defaultFridgeShelves, ...defaultSeparateShelves]).forEach(s => {
+        map[s.code] = [s.title, s.desc, s.glyph, s.cls, s.group];
+      });
+      return map;
+    }
+
+    function applyTheme() {
+      const theme = state.settings.theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#121814' : '#1B4321');
+    }
+
+    function toast(message) {
+      const element = document.querySelector('#toast');
+      element.textContent = message;
+      element.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { element.hidden = true; }, 4000);
+    }
+
+    function save() {
+      try { localStorage.setItem(key, JSON.stringify({ data: state })); } catch {}
+    }
+
+    function touch(message) {
+      save();
+      render();
+      if (message) toast(message);
+    }
+
+    // Son gün alarmı: bugün son günü gelenler, tarihi geçenler VE ortak listedeki son 2 günü kalan ürünler
+    const critical = item => item.shelf !== 'utility' && left(item.expires) <= 2;
+
+    const categoryToneMeta = {
+      veg: { label: 'Sebze & Yeşillik', cls: 'shelf-tone-veg' },
+      dairy: { label: 'Süt & Kahvaltılık', cls: 'shelf-tone-dairy' },
+      meat: { label: 'Et & Şarküteri', cls: 'shelf-tone-meat' },
+      bakery: { label: 'Unlu Mamul & Sos', cls: 'shelf-tone-bakery' },
+      freezer: { label: 'Donmuş Gıda', cls: 'shelf-tone-freezer' },
+      pantry: { label: 'Kuru Gıda', cls: 'shelf-tone-pantry' },
+      utility: { label: 'Temizlik & Ev', cls: 'shelf-tone-utility' }
+    };
+
+    function detectItemTone(item) {
+      const n = norm(item.name);
+      if (['cop', 'deterjan', 'sabun', 'sunger', 'pecete', 'temizleyici', 'bulasik', 'camasir', 'kagit havlu', 'tuvalet'].some(k => n.includes(k))) return 'utility';
+      if (['bezelye', 'dondur', 'misir', 'visne'].some(k => n.includes(k)) || item.shelf === 'freezer') return 'freezer';
+      if (['kabak', 'havuc', 'patates', 'maydanoz', 'roka', 'marul', 'ispanak', 'domates', 'salatalik', 'biber', 'sogan', 'sarimsak', 'brokoli', 'pirasa', 'dereotu', 'nane', 'elma', 'muz', 'cilek', 'limon', 'portakal'].some(k => n.includes(k))) return 'veg';
+      if (['tavuk', 'kiyma', 'dana', 'kuzu', 'et', 'balik', 'somon', 'hamsi', 'sucuk', 'salam', 'pastirma', 'sosis'].some(k => n.includes(k))) return 'meat';
+      if (['sut', 'yogurt', 'peynir', 'yumurta', 'tereyag', 'kaymak', 'kefir', 'ayran', 'labne', 'kasar', 'corba', 'yemek'].some(k => n.includes(k))) return 'dairy';
+      if (['ekmek', 'simit', 'pogaca', 'borek', 'lavas', 'salca', 'sos', 'ketcap', 'mayonez', 'icecek', 'meyve suyu'].some(k => n.includes(k))) return 'bakery';
+      if (['mercimek', 'bulgur', 'pirinc', 'makarna', 'nohut', 'fasulye', 'un', 'seker', 'baharat', 'puding', 'cay', 'kahve', 'zeytinyagi'].some(k => n.includes(k))) return 'pantry';
+      const fallbackMap = { top: 'dairy', middle: 'meat', bottom: 'bakery', veg: 'veg', freezer: 'freezer', pantry: 'pantry', utility: 'utility' };
+      return fallbackMap[item.shelf] || 'dairy';
+    }
+
+    function getShelfDynamicTheme(shelfObj, items) {
+      const defaultToneMap = { top: 'dairy', middle: 'meat', bottom: 'bakery', veg: 'veg', freezer: 'freezer', pantry: 'pantry', utility: 'utility' };
+      if (!items.length) {
+        const tone = defaultToneMap[shelfObj.code] || 'dairy';
+        return categoryToneMeta[tone];
+      }
+      const counts = {};
+      items.forEach(it => {
+        const t = detectItemTone(it);
+        counts[t] = (counts[t] || 0) + 1;
+      });
+      const majorityTone = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      return categoryToneMeta[majorityTone] || categoryToneMeta.dairy;
+    }
+
+    function status(item) {
+      if (item.shelf === 'utility') return `<span class="estimate">Alış tarihi: ${dateLabel(item.bought)}</span>`;
+      const remaining = left(item.expires);
+      if (item.shelf === 'freezer' && remaining > 2) {
+        const months = Math.max(1, Math.round(remaining / 30));
+        return `<span class="badge storage-pill">Dondurulmuş · ${months} ay</span><span class="estimate">Tahmini SKT: ${dateLabel(item.expires)}</span>`;
+      }
+      if (item.shelf === 'pantry' && remaining > 2) {
+        const months = Math.max(1, Math.round(remaining / 30));
+        return `<span class="badge storage-pill">Raf ömrü · ${months} ay</span><span class="estimate">SKT: ${dateLabel(item.expires)}</span>`;
+      }
+      const kind = remaining <= 0 ? 'critical' : remaining <= 3 ? 'near' : 'fresh';
+      const label = remaining < 0
+        ? 'Tarihi geçti'
+        : remaining === 0
+          ? 'Son gün'
+          : remaining <= 2
+            ? `Son ${remaining} gün`
+            : remaining === 3
+              ? 'Yaklaşıyor · 3 gün'
+              : 'Taze';
+      return `<button type="button" class="badge ${kind}" data-act="date" data-id="${esc(item.id)}">${label}</button><span class="estimate">${item.estimated ? `Tahmini SKT: ${dateLabel(item.expires)}` : `SKT: ${dateLabel(item.expires)}`}</span>`;
+    }
+
+    const allergenGroups = {
+      'sut': ['sut', 'yogurt', 'peynir', 'tereyag', 'kefir', 'krema', 'ayran', 'laktoz', 'labne', 'kasar', 'puding'],
+      'gluten': ['ekmek', 'makarna', 'bulgur', 'bugday', 'un', 'arpa', 'cavdar', 'yulaf'],
+      'yumurta': ['yumurta', 'mayonez'],
+      'balik': ['balik', 'ton baligi', 'somon', 'hamsi'],
+      'kuruyemis': ['findik', 'badem', 'ceviz', 'fistik', 'susam', 'tahin'],
+      'soya': ['soya', 'tofu'],
+      'susam': ['susam', 'tahin'],
+      'domates': ['domates', 'salca']
+    };
+    const animal = ['tavuk', 'kiyma', 'dana', 'kuzu', 'balik', 'sucuk', 'salam', 'pastirma', 'somon', 'hamsi'];
+    const contains = (name, term) => new RegExp(`(^|[^a-z])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([a-z]*)(?=$|[^a-z])`).test(name);
+
+    function flags(name) {
+      const clean = norm(name);
+      const selectedAllergies = state.settings.allergies || [];
+      const customWords = ((state.settings.customDietAnalysis && state.settings.customDietAnalysis.avoidWords) || []).map(norm);
+      const found = [];
+
+      selectedAllergies.forEach(aId => {
+        if ((allergenGroups[aId] || []).some(w => contains(clean, w))) {
+          const foundChip = allergyChips.find(c => c.id === aId); const foundLabel = foundChip ? foundChip.label : aId;
+          found.push(foundLabel);
+        }
+      });
+      customWords.forEach(w => { if (contains(clean, w)) found.push(w); });
+
+      const diets = state.settings.diets || [];
+      if (diets.includes('Vegan') && [...animal, ...allergenGroups.sut, ...allergenGroups.yumurta, 'bal'].some(w => contains(clean, w))) found.push('Vegan');
+      else if (diets.includes('Vejetaryen') && animal.some(w => contains(clean, w))) found.push('Vejetaryen');
+      if (diets.includes('Glütensiz') && allergenGroups.gluten.some(w => contains(clean, w))) found.push('Glütensiz');
+      if (diets.includes('Laktozsuz') && allergenGroups.sut.some(w => contains(clean, w))) found.push('Laktozsuz');
+      return [...new Set(found)];
+    }
+
+    function product(item) {
+      const warnings = flags(item.name);
+      const safeId = esc(item.id);
+      const isFood = item.shelf !== 'utility';
+      return `<article class="product">
+        <div class="product-top">
+          <span class="tile">${icon(smartProductIcon(item))}</span>
+          <div>
+            <h4>${esc(item.name)}</h4>
+            <p class="product-meta">${amount(item)} · ${esc(item.member)}</p>
+          </div>
+          <button class="text-btn" type="button" data-act="edit" data-id="${safeId}">Düzenle</button>
+        </div>
+        <div class="p-status">${status(item)}</div>
+        ${warnings.length ? `<p class="food-note">Profil uyarısı: ${esc(warnings.join(', '))}</p>` : ''}
+        ${left(item.expires) < 0 ? '<p class="food-note urgent">Tarihi geçti; Çöpe gitti olarak işaretleyebilirsiniz.</p>' : ''}
+        <div class="product-footer">
+          <span class="price">${money(basis(item))} <span class="muted small">/ ${basisName(item)}</span></span>
+          <div class="row" style="gap:.3rem;flex-wrap:wrap;">
+            ${item.unit === 'adet'
+              ? `<div class="counter"><button type="button" class="btn" data-act="minus" data-id="${safeId}">−</button><span>${numeric(item.qty)}</span><button type="button" class="btn" data-act="plus" data-id="${safeId}">+</button></div>`
+              : `<button type="button" class="btn consume" data-act="consume" data-id="${safeId}">Tüketildi</button>`}
+            ${isFood ? `<button type="button" class="btn waste-btn" data-act="waste" data-id="${safeId}" title="Bozuldu / Çöpe gitti">Çöpe gitti</button>` : ''}
+          </div>
+        </div>
+      </article>`;
+    }
+
+    const empty = text => `<p class="empty">${text}</p>`;
+
+    function shelfView(shelfObj) {
+      const { code, title, desc, glyph } = shelfObj;
+      const items = state.stock
+        .filter(item => item.shelf === code && (filter !== 'alert' || critical(item)))
+        .sort((a, b) => left(a.expires) - left(b.expires));
+      const notes = {
+        middle: 'Dolabın en soğuk bölgesi (0°C – +2°C).',
+        veg: 'Saklama ipucu: Yeşillikleri yıkamadan kâğıt havluya sarın; kullanmadan önce yıkayın.',
+        freezer: 'Dondurucu tarihi kalite tahminidir. Buzdolabında çözdürün.'
+      };
+      if (filter === 'alert' && !items.length) return '';
+      const isCollapsed = collapsedShelves.has(code);
+      const dynamicTheme = getShelfDynamicTheme(shelfObj, items);
+      return `<section class="shelf ${dynamicTheme.cls}">
+        <div class="shelf-head" data-act="toggle-shelf" data-id="${esc(code)}" role="button" tabindex="0" aria-expanded="${!isCollapsed}">
+          <span class="tile">${icon(glyph)}</span>
+          <div>
+            <div class="row" style="gap:.45rem;flex-wrap:wrap;">
+              <h3>${esc(title)}</h3>
+              ${items.length ? `<span class="shelf-tone-badge">${esc(dynamicTheme.label)} ağırlıklı</span>` : ''}
+            </div>
+            <p class="muted">${esc(desc)}</p>
+          </div>
+          <div class="shelf-meta">
+            <span class="shelf-count">${items.length} ürün</span>
+            <span class="collapse-btn">${icon(isCollapsed ? 'chevRight' : 'chevDown')}</span>
+          </div>
+        </div>
+        ${isCollapsed ? '' : `
+          ${items.length ? `<div class="product-grid">${items.map(product).join('')}</div>` : empty('Bu bölmede henüz ürün yok.')}
+          ${notes[code] ? `<p class="shelf-note">${notes[code]}</p>` : ''}
+        `}
+      </section>`;
+    }
+
+    const init = name => esc(name.trim().slice(0, 2).toLocaleUpperCase('tr-TR'));
+
+    function notices() {
+      const reminder = (new Date().getDay() + 1) % 7 === Number(state.settings.shopping);
+      return `<section class="panel panel-notices">
+        <div class="panel-heading">${icon('bell')}<h3>Evden haberler</h3></div>
+        ${reminder ? `<div class="notice"><span class="avatar">${icon('cart')}</span><p><strong>Yarın alışveriş günü (${days[state.settings.shopping]})</strong><br>Haftalık listeniz otomatik hazırlandı.</p></div>` : ''}
+        ${state.notices.slice(0, 3).map(note => `<div class="notice"><span class="avatar">${init(note.member)}</span><p><strong>${esc(note.member)},</strong> ${note.product ? `<strong>${esc(note.product)}</strong> ` : ''}${esc(note.action || note.text || '')}<br><small class="muted">${dateLabel(note.date)}</small></p></div>`).join('') || (!reminder ? empty('Henüz evden haber yok.') : '')}
+      </section>`;
+    }
+
+    function calculateMarketQuotes() {
+      const baseWeight = state.list.reduce((sum, item) => {
+        if (item.unit === 'Kg') return sum + item.qty * 65;
+        if (item.unit === 'Gram') return sum + (item.qty / 1000) * 65;
+        if (item.unit === 'Paket') return sum + item.qty * 78;
+        return sum + item.qty * 42;
+      }, 0);
+      const itemCount = state.list.length;
+      if (!itemCount) return [];
+      const markets = [
+        { name: 'GetirBüyük', total: Math.round(baseWeight * 0.94 * 100) / 100, missing: 0, delivery: '25 dk · Ücretsiz' },
+        { name: 'Migros Sanal Market', total: Math.round(baseWeight * 1.02 * 100) / 100, missing: 0, delivery: 'Aynı gün randevulu' },
+        { name: 'CarrefourSA Online', total: Math.round(baseWeight * 1.07 * 100) / 100, missing: itemCount > 3 ? 1 : 0, delivery: '45 dk teslimat' }
+      ];
+      return markets.sort((a, b) => a.total - b.total);
+    }
+
+    function formatListUnit(unit) {
+      return unit === 'Gram' ? 'g' : unit;
+    }
+
+    function shopping() {
+      const quotes = calculateMarketQuotes();
+      const safeIdx = selectedMarketIndex < quotes.length ? selectedMarketIndex : 0;
+      const activeMarket = quotes[safeIdx] || quotes[0];
+      return `<section class="panel panel-shop">
+        <div class="panel-heading">${icon('cart')}<h3>Haftalık alışveriş listesi</h3></div>
+        <p class="small muted" style="margin-bottom:.5rem;">Alışveriş günü: <strong>${days[state.settings.shopping]}</strong> · Bu hafta tüketilenler otomatik eklenir</p>
+        ${state.list.length ? state.list.map(item => `
+          <div class="list-line">
+            <div style="min-width:0;">
+              <strong>${esc(capitalize(item.name))}</strong>
+              <p class="muted small">${esc(item.source)}</p>
+            </div>
+            <div class="row" style="gap:.35rem;flex:none;">
+              <div class="qty-pill">
+                <button type="button" class="qty-mini" data-act="list-minus" data-id="${esc(item.id)}" aria-label="Azalt">−</button>
+                <span>${numeric(item.qty)} ${esc(formatListUnit(item.unit))}</span>
+                <button type="button" class="qty-mini" data-act="list-plus" data-id="${esc(item.id)}" aria-label="Artır">+</button>
+              </div>
+              <button type="button" class="btn icon-btn" data-act="remove-list" data-id="${esc(item.id)}" title="Listeden çıkar">${icon('trash')}</button>
+            </div>
+          </div>`).join('') : empty('Listeniz boş. Biten ürünler buraya otomatik eklenir.')}
+
+        <form class="shop-form" data-form="shop">
+          <input name="name" maxlength="65" required placeholder="Ürün adı" aria-label="Ürün adı">
+          <input name="qty" type="number" min="0.1" step="0.1" value="1" required aria-label="Miktar">
+          <select name="unit" aria-label="Birim">
+            <option value="Adet">Adet</option>
+            <option value="Kg">Kg</option>
+            <option value="Gram">Gram (g)</option>
+            <option value="Paket">Paket</option>
+          </select>
+          <button class="btn accent icon-btn" type="submit" title="Listeye ekle">${icon('plus')}</button>
+        </form>
+
+        ${quotes.length ? `
+          <div class="market-box" role="region" aria-label="Online market karşılaştırma ve seçimi">
+            <div class="market-box-header">
+              <span class="market-box-title">${icon('bag')} Online market karşılaştır &amp; seç</span>
+              <span class="market-step-badge">1 market seçin</span>
+            </div>
+            <p class="small" style="color:var(--ink);opacity:.88;">Sepetinizi aktarmak istediğiniz online marketi aşağıdan seçin:</p>
+            ${quotes.map((m, idx) => {
+              const diff = Math.round((m.total - quotes[0].total) * 100) / 100;
+              return `
+              <div class="market-card ${idx === 0 ? 'best' : ''} ${idx === safeIdx ? 'selected' : ''}" data-act="select-market" data-id="${idx}" role="radio" aria-checked="${idx === safeIdx}" tabindex="0">
+                <span class="market-radio"><span class="market-radio-dot"></span></span>
+                <div style="min-width:0;">
+                  <div class="row" style="gap:.35rem;flex-wrap:wrap;">
+                    <strong>${esc(m.name)}</strong>
+                    ${idx === 0 ? '<span class="best-tag">En uygun</span>' : ''}
+                    ${idx === safeIdx ? '<span class="selected-market-pill">Seçili</span>' : ''}
+                  </div>
+                  <p class="small muted">${m.delivery}${m.missing ? ` · ${m.missing} ürün alternatifi` : ' · Tüm ürünler stokta'}</p>
+                </div>
+                <div class="market-price-col">
+                  <strong class="market-price">${money(m.total)}</strong>
+                  <span class="market-diff">${idx === 0 ? 'En düşük sepet' : `+${money(diff)} fark`}</span>
+                </div>
+              </div>`;
+            }).join('')}
+            <button type="button" class="btn primary" style="width:100%;min-height:44px;margin-top:.15rem;" data-act="transfer-market">
+              ${icon('cart')} Seçili sepeti ${esc(activeMarket.name)} uygulamasına aktar
+            </button>
+          </div>` : ''}
+      </section>`;
+    }
+
+    function addHistoryItemToShoppingList(item, sourceLabel) {
+      const unitLabel = item.unit === 'adet' ? 'Adet' : item.unit === 'kg' ? 'Kg' : item.unit === 'g' ? 'Gram' : 'Paket';
+      const matching = state.list.find(entry => norm(entry.name) === norm(item.name));
+      if (matching) {
+        matching.qty = Math.round((matching.qty + item.qty) * 10) / 10;
+      } else {
+        state.list.push({ id: id(), name: capitalize(item.name), qty: item.qty, unit: unitLabel, source: sourceLabel });
+      }
+      selectedMarketIndex = 0;
+    }
+
+    function historyInlineView() {
+      const items = [...state.history].sort((a, b) => b.consumed.localeCompare(a.consumed) || ((b.recorded || 0) - (a.recorded || 0)));
+      const wastedItems = [...(state.wasted || [])].sort((a, b) => (b.wastedDate || '').localeCompare(a.wastedDate || ''));
+      const thisWeekItems = items.filter(item => daysSince(item.consumed) <= 7);
+
+      return `<section class="history-panel stack">
+        <div class="row between" style="flex-wrap:wrap;gap:.75rem;">
+          <div>
+            <h2>Tüketilenler, kurtarılanlar ve çöpe gidenler</h2>
+            <p class="muted small">Bu hafta tüketilen (${thisWeekItems.length} ürün) haftalık alışveriş listenizle eşleşir.</p>
+          </div>
+          <div class="actions">
+            ${thisWeekItems.length ? `<button type="button" class="btn accent" data-act="sync-week-list">${icon('cart')} Bu hafta tüketilenleri listeye aktar</button>` : ''}
+            <button type="button" class="btn" data-act="all">Tüm raflara dön</button>
+          </div>
+        </div>
+
+        <div class="history-saved-section">
+          <h3 style="margin-bottom:.35rem;">Zamanında tüketilen ve kurtarılan ürünler (${items.length})</h3>
+          ${items.length ? `<div class="history-grid">
+            ${items.map(item => {
+              const isThisWeek = daysSince(item.consumed) <= 7;
+              return `
+              <div class="history-card">
+                <div class="row between">
+                  <strong>${esc(item.name)}</strong>
+                  <span class="badge ${isThisWeek ? 'fresh' : 'storage-pill'}">${isThisWeek ? 'Bu hafta tüketildi' : 'Geçen hafta'}</span>
+                </div>
+                <p class="small muted">${amount(item)} · Tüketen: ${esc(item.member)}</p>
+                <p class="small" style="color:var(--deep);font-weight:700;">Tarih: ${dateLabel(item.consumed)} · Tasarruf: ${money(item.saved || 0)}</p>
+                <button type="button" class="btn" style="min-height:32px;padding:.24rem .6rem;font-size:.8rem;margin-top:.2rem;" data-act="readd-history" data-id="${esc(item.id)}">
+                  ${icon('plus')} Alışveriş listesine ekle
+                </button>
+              </div>`;
+            }).join('')}
+          </div>` : empty('Henüz tüketilen ürün kaydı yok.')}
+        </div>
+
+        <div class="history-wasted-section">
+          <h3 style="margin-bottom:.35rem;">Çöpe giden ürünler (${wastedItems.length})</h3>
+          ${wastedItems.length ? `<div class="history-grid">
+            ${wastedItems.map(w => `
+              <div class="waste-card">
+                <div class="row between">
+                  <strong>${esc(w.name)}</strong>
+                  <span class="badge trash-tag">Çöpe gitti</span>
+                </div>
+                <p class="small muted">${amount(w)} · Bildiren: ${esc(w.member)}</p>
+                <p class="small" style="font-weight:700;">Tarih: ${dateLabel(w.wastedDate)} · Kayıp: ${money(lineTotal(w))}</p>
+                <p class="small muted">${esc(w.reason || 'Bozuldu / SKT geçti')}</p>
+              </div>
+            `).join('')}
+          </div>` : empty('Kayıtlı çöpe giden ürün bulunmuyor.')}
+        </div>
+      </section>`;
+    }
+
+    function fridge() {
+      const alertsList = state.stock.filter(critical).sort((a, b) => left(a.expires) - left(b.expires));
+      const totalSaved = state.history.reduce((sum, item) => sum + (item.saved || 0), 0);
+      const wastedCount = (state.wasted || []).length;
+      const shelves = state.shelves || [...defaultFridgeShelves, ...defaultSeparateShelves];
+      const fridgeGroup = shelves.filter(s => s.group === 'fridge');
+      const separateGroup = shelves.filter(s => s.group !== 'fridge');
+      const allCollapsed = shelves.length > 0 && shelves.every(s => collapsedShelves.has(s.code));
+
+      const metrics = [
+        ['all', 'box', state.stock.length, 'Ortak stok', 'metric-stock', 'Aktif ev ve mutfak envanteri'],
+        ['alert', 'bell', alertsList.length, 'Son gün alarmı', 'metric-alarm', 'Bugün ve son 2 gün kalanlar'],
+        ['history', 'check', `${state.history.length} / ${wastedCount}`, 'Tüketilen / Çöpe giden', 'metric-consumed', `Önlenen israf: ${money(totalSaved)}`]
+      ];
+
+      let leftContent = '';
+      if (filter === 'history') {
+        leftContent = historyInlineView();
+      } else if (filter === 'alert') {
+        leftContent = alertsList.length ? `
+          <div class="urgent-strip">
+            <div class="row between" style="margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem;">
+              <div class="row">
+                <span class="tile" style="width:40px;height:40px;background:var(--card);border-color:var(--alarm-line);color:var(--alarm);">${icon('bell')}</span>
+                <div>
+                  <h3 style="color:var(--alarm);">Öncelikli tüketim · Son gün alarmı (${alertsList.length} ürün)</h3>
+                  <p class="small" style="color:var(--ink);opacity:0.88;">Bugün son günü gelen ve son 2 günü kalan ürünler öncelikli tüketim için listelendi.</p>
+                </div>
+              </div>
+              <button type="button" class="btn" data-act="all">Tüm raflara dön</button>
+            </div>
+            <div class="product-grid" style="margin-top:0;">
+              ${alertsList.map(product).join('')}
+            </div>
+          </div>` : `
+          <div class="stack">
+            ${empty('Şu anda son günü gelen veya son 2 günü kalan ürün yok.')}
+            <div><button type="button" class="btn" data-act="all">Tüm raflara dön</button></div>
+          </div>`;
+      } else {
+        leftContent = `
+          <div class="section-head row between" style="flex-wrap:wrap;gap:.65rem;">
+            <div>
+              <h2>Dolap düzeni</h2>
+              <p class="muted small">Raflar içindeki ürünlerin çoğunluğuna göre renklenir; tek tıkla tümünü açıp kapatabilirsiniz.</p>
+            </div>
+            <button type="button" class="btn" data-act="toggle-all-shelves">
+              ${allCollapsed ? `${icon('chevDown')} Tümünü aç` : `${icon('chevRight')} Tümünü kapat`}
+            </button>
+          </div>
+          <div class="fridge-body">
+            <div class="fridge-banner">
+              <span class="fridge-banner-title">Buzdolabı ana gövde</span>
+              <span>${fridgeGroup.length} bölme · +4°C / 0°C</span>
+            </div>
+            ${fridgeGroup.map(shelfView).join('')}
+          </div>
+          <div class="separate-modules">
+            ${separateGroup.map(shelfView).join('')}
+          </div>
+        `;
+      }
+
+      return `<section class="hero hero-dolap">
+        <div class="hero-copy">
+          <p class="kicker">Doldur, tüket, ziyan etme</p>
+          <h1>Ortak dolap</h1>
+          <p>Evde ne var, önce ne tüketilmeli? Ev ve mutfağınızın güncel durumu tek ekranda.</p>
+        </div>
+
+        ${heroArtFridge()}
+
+        <div class="receipt-actions" aria-label="Hızlı ürün girişi">
+          <button type="button" class="action-tile-btn action-scan-card" data-act="scan">
+            <span class="action-tile-icon">${icon('receipt')}</span>
+            <span class="action-tile-body">
+              <span class="row" style="gap:.45rem;flex-wrap:wrap;">
+                <strong>Fişi okut</strong>
+                <span style="background:#1E3A8A;color:#FFFFFF;font-size:.7rem;font-weight:800;padding:.12rem .5rem;border-radius:999px;letter-spacing:.03em;">HIZLI AKTARIM</span>
+              </span>
+              <small style="opacity:0.94;">Market fişinin fotoğrafını çek veya galeriden yükle</small>
+            </span>
+            <span class="action-tile-arrow" style="background:rgba(255,255,255,0.2);color:#FFFFFF;">${icon('arrow')}</span>
+          </button>
+
+          <button type="button" class="action-tile-btn action-add-card" data-act="add">
+            <span class="action-tile-icon">${icon('plus')}</span>
+            <span class="action-tile-body">
+              <strong>Ortak dolaba yükle</strong>
+              <small>Pazar, manav veya temizlik ürününü elle ekle</small>
+            </span>
+            <span class="action-tile-arrow">${icon('arrow')}</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="metrics" aria-label="Dolap özeti">
+        ${metrics.map(([value, glyph, count, label, cls, sub]) => `
+          <button class="metric ${cls}" type="button" data-act="${value}" aria-pressed="${filter === value}">
+            <span class="tile">${icon(glyph)}</span>
+            <div>
+              <strong>${count}</strong>
+              <small>${label}</small>
+              <span class="sub-line ${value === 'history' ? 'waste-highlight' : 'muted'}">${sub}</span>
+            </div>
+            ${icon('arrow')}
+          </button>`).join('')}
+      </div>
+
+      <div class="columns">
+        <section>${leftContent}</section>
+        <aside class="stack" aria-label="Hane bildirimleri ve liste">
+          ${notices()}
+          ${shopping()}
+        </aside>
+      </div>`;
+    }
+
+    const sweetKeywords = ['puding', 'cikolata', 'muz', 'cilek', 'elma', 'bal', 'recel', 'kakaolu', 'biskuvi', 'dondurma', 'krema'];
+    const isCandidate = item => item.shelf !== 'utility' && left(item.expires) >= 0 && !flags(item.name).length;
+
+    function buildSmartRecipes() {
+      const pool = state.stock
+        .filter(item => isCandidate(item) && (!selected.size || selected.has(item.id)))
+        .sort((a, b) => left(a.expires) - left(b.expires));
+
+      const extraList = extras.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).map(name => ({ id: id(), name, qty: 1, unit: 'adet' }));
+      const allChosen = selected.size ? [...pool, ...extraList] : [...pool.slice(0, 6), ...extraList];
+
+      const sweets = [];
+      const savories = [];
+      allChosen.forEach(item => {
+        const n = norm(item.name);
+        if (sweetKeywords.some(k => n.includes(k))) sweets.push(item);
+        else savories.push(item);
+      });
+
+      const recipes = [];
+      const usedItems = new Set();
+
+      if (!savories.length && sweets.length) {
+        const sNames = sweets.slice(0, 2).map(i => capitalize(i.name)).join(' ve ');
+        sweets.forEach(i => usedItems.add(i));
+        const tSweet = `${sNames} ile ev yapımı sütlü kupa`;
+        recipes.push({
+          label: 'Ocak · 15 dk · 2 kişilik',
+          title: tSweet,
+          img: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80',
+          fallback: fallbackFoodSvg('#FBE9BD', '#B67B3A', tSweet),
+          ingredients: sweets.map(i => `${amount(i)} ${capitalize(i.name)}`).concat(['2 su bardağı günlük süt']),
+          steps: [
+            'Sütü küçük bir tencereye alıp seçtiğiniz malzemeleri ekleyin.',
+            'Orta ateşte sürekli karıştırarak kıvam alana kadar pişirin.',
+            'Kaselere paylaştırıp soğuduktan sonra servis edin.'
+          ]
+        });
+      } else if (savories.length) {
+        const hasMeat = savories.find(i => ['kiyma', 'tavuk', 'dana', 'et'].some(k => norm(i.name).includes(k)));
+        const veggies = savories.filter(i => ['patates', 'kabak', 'havuc', 'maydanoz', 'sogan', 'bezelye'].some(k => norm(i.name).includes(k)));
+        const dairyOrGrain = savories.filter(i => ['yogurt', 'yumurta', 'ekmek', 'bulgur', 'mercimek', 'salca'].some(k => norm(i.name).includes(k)));
+
+        const group1 = [hasMeat, ...veggies.slice(0, 2), dairyOrGrain.find(i => norm(i.name).includes('salca'))].filter(Boolean);
+        const finalGroup1 = group1.length ? [...new Set(group1)] : savories.filter(i => !norm(i.name).includes('sut')).slice(0, 3);
+        finalGroup1.forEach(i => usedItems.add(i));
+
+        if (finalGroup1.length) {
+          const title1 = hasMeat
+            ? (norm(hasMeat.name).includes('kiyma')
+                ? (veggies.some(v => norm(v.name).includes('patates')) ? 'Fırında köfteli patates' : 'Sebzeli kıymalı sote')
+                : (veggies.length ? `Fırında ${capitalize(veggies[0].name)}lı tavuk` : 'Baharatlı tavuk sote'))
+            : (veggies.length >= 2 ? `Fırında ${capitalize(veggies[0].name)} ve ${capitalize(veggies[1].name)}` : `Sebzeli ${capitalize(finalGroup1[0].name)} tava`);
+
+          const img1 = hasMeat
+            ? 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80'
+            : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80';
+          const methodLabel1 = method === 5 ? 'Airfryer · 22 dk' : method === 1 ? 'Ocak · 25 dk' : 'Fırın · 30 dk';
+          recipes.push({
+            label: `${methodLabel1} · 2 kişilik`,
+            title: title1,
+            img: img1,
+            fallback: fallbackFoodSvg('#FBE9BD', '#D99B26', title1),
+            ingredients: finalGroup1.map(i => `${amount(i)} ${capitalize(i.name)}`).concat(['1 yemek kaşığı zeytinyağı', 'Tuz, karabiber, kekik']),
+            steps: [
+              'Ana malzemeleri eşit büyüklükte doğrayıp zeytinyağı ve baharatlarla harmanlayın.',
+              `${method === 5 ? 'Airfryer haznesinde 185 °C’de' : 'Önceden ısıtılmış 200 °C fırında'} 25–30 dakika pişirin.`,
+              'Sıcak olarak servis edin.'
+            ]
+          });
+        }
+
+        const remainingSavory = savories.filter(i => !finalGroup1.includes(i) && !norm(i.name).includes('sut'));
+        const group2 = remainingSavory.length >= 1 ? remainingSavory.slice(0, 3) : [...veggies.slice(0, 2), ...dairyOrGrain.filter(i => !norm(i.name).includes('sut')).slice(0, 1)].filter(Boolean);
+        const finalGroup2 = group2.length ? [...new Set(group2)] : [];
+
+        if (finalGroup2.length) {
+          finalGroup2.forEach(i => usedItems.add(i));
+          let title2 = 'Sote sebze garnitürü';
+          let img2 = 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80';
+          if (finalGroup2.some(i => norm(i.name).includes('yogurt')) && veggies.length) {
+            title2 = `Ev yoğurtlu ${capitalize(veggies[0].name)} tarator`;
+          } else if (finalGroup2.some(i => norm(i.name).includes('yumurta'))) {
+            title2 = 'Yeşillikli köy yumurtası omleti';
+            img2 = 'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=600&q=80';
+          } else if (finalGroup2.some(i => norm(i.name).includes('bulgur') || norm(i.name).includes('mercimek'))) {
+            title2 = 'Sebzeli bulgur ve mercimek pilavı';
+            img2 = 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80';
+          } else if (finalGroup2.some(i => norm(i.name).includes('ekmek'))) {
+            title2 = 'Fırınlanmış sarımsaklı ve otlu ekmek dilimleri';
+            img2 = 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80';
+          }
+
+          recipes.push({
+            label: 'Tava · 15 dk · 2 kişilik',
+            title: title2,
+            img: img2,
+            fallback: fallbackFoodSvg('#DCEBD3', '#2E7A34', title2),
+            ingredients: finalGroup2.map(i => `${amount(i)} ${capitalize(i.name)}`).concat(['1 tatlı kaşığı zeytinyağı', 'Tuz, nane']),
+            steps: [
+              'Seçilen malzemeleri ince doğrayarak hazırlayın.',
+              'Tavada orta ateşte 8–10 dakika soteleyin veya soslayıp harmanlayın.',
+              'Ana yemeğin yanında tamamlayıcı olarak servis edin.'
+            ]
+          });
+        }
+      }
+
+      const unusedList = allChosen.filter(i => !usedItems.has(i));
+
+      const alternative = [['patates', 'Patates'], ['kabak', 'Kabak'], ['havuc', 'Havuç'], ['yogurt', 'Ev yoğurdu']]
+        .filter(([w, label]) => !allChosen.some(i => norm(i.name).includes(w)) && !flags(label).length)
+        .slice(0, 2)
+        .map(([, label]) => label);
+
+      return { recipes, unusedList, alternative };
+    }
+
+    function chefResults() {
+      if (!generated) {
+        return `<div class="chef-blank">
+          <span class="tile">${icon('chef')}</span>
+          <h3>Tarif defteri hazır</h3>
+          <p class="muted small">Sağ panelden malzemelerinizi seçin, pişirme yerini belirleyin ve <strong>Tarif öner</strong> düğmesine basın.</p>
+        </div>`;
+      }
+      const { recipes, unusedList, alternative } = buildSmartRecipes();
+      return `
+        ${recipes.length ? recipes.map(item => `
+          <article class="recipe">
+            <div class="recipe-header-split">
+              <div>
+                <p class="kicker">${esc(item.label)}</p>
+                <h3>${esc(item.title)}</h3>
+                <h4>Malzemeler</h4>
+                <ul>${item.ingredients.map(ing => `<li>${esc(ing)}</li>`).join('')}</ul>
+              </div>
+              <img class="recipe-thumb" src="${item.img}" onerror="this.onerror=null;this.src='${item.fallback}';" alt="${esc(item.title)}">
+            </div>
+            <h4>Yapılışı</h4>
+            <ol>${item.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+          </article>`).join('') : empty('Ana yemek için uygun eşleşme bulunamadı.')}
+
+        ${unusedList.length ? `
+          <div class="unused-box">
+            <p class="kicker" style="color:var(--trash);margin-bottom:.25rem;">Tarifte kullanılmayan seçili malzemeler</p>
+            <p style="font-weight:700;margin-bottom:.25rem;">${esc(unusedList.map(i => capitalize(i.name)).join(', '))}</p>
+            <p class="small muted">Ana yemek tariflerinin tat ve doku dengesini korumak için bu malzemeler tarife eklenmedi. İçecek, kahvaltılık veya ayrı bir ara öğün olarak tüketebilirsiniz.</p>
+          </div>` : ''}
+
+        ${alternative.length ? `
+          <div class="alt-box">
+            <span class="tile">${icon('bag')}</span>
+            <div>
+              <h3>Eve dönerken</h3>
+              <p class="small" style="margin-top:.2rem;">Evinize dönerken <strong>${esc(alternative.join(' ve '))}</strong> alırsanız bu malzemelerle tamamlayıcı bir garnitür veya meze de hazırlayabilirsiniz.</p>
+            </div>
+          </div>` : ''}
+      `;
+    }
+
+    function chef() {
+      const items = state.stock.filter(item => item.shelf !== 'utility').sort((a, b) => left(a.expires) - left(b.expires));
+      return `
+        <section class="hero hero-sef">
+          <div class="hero-copy">
+            <p class="kicker">Mutfak planı</p>
+            <h1>Dolap şefi</h1>
+            <p>Dolabınızdaki malzemelerden israfsız yemek önerileri alın.</p>
+          </div>
+          ${heroArtChef()}
+        </section>
+
+        <div class="chef-layout">
+          <section class="stack" id="recipes" aria-live="polite">${chefResults()}</section>
+
+          <aside class="panel stack sticky-panel">
+            <div>
+              <div class="panel-heading" style="margin-bottom:.25rem;">${icon('fridge')}<h3>1. Dolaptaki malzemeler</h3></div>
+              <p class="muted small">Kullanmak istediğiniz ürünleri işaretleyin.</p>
+            </div>
+            <div class="result-list">
+              ${items.map(item => `
+                <label>
+                  <input type="checkbox" data-ingredient="${esc(item.id)}" ${selected.has(item.id) && isCandidate(item) ? 'checked' : ''} ${isCandidate(item) ? '' : 'disabled'}>
+                  <span>
+                    <strong>${esc(item.name)}</strong>
+                    <small class="muted">${amount(item)} · ${!isCandidate(item) ? (left(item.expires) < 0 ? 'Tarihi geçti' : 'Beslenme profiline uygun değil') : `Tahmini SKT: ${dateLabel(item.expires)}`}</small>
+                  </span>
+                </label>`).join('') || empty('Dolabınızda gıda ürünü yok.')}
+            </div>
+
+            <label class="field">
+              2. Dışarıdan ekleyeceklerim
+              <textarea id="extras" maxlength="300" placeholder="Örn. 150 g mantar, 1 adet limon">${esc(extras)}</textarea>
+            </label>
+
+            <div class="field">
+              <span>3. Pişirme yeri</span>
+              <div class="pillbar" role="group" aria-label="Pişirme yöntemi">
+                ${methods.map((value, index) => `<button type="button" class="pill" data-act="method" data-id="${index}" aria-pressed="${index === method}">${value}</button>`).join('')}
+              </div>
+            </div>
+
+            <button type="button" class="btn accent" style="width:100%;min-height:44px;font-size:.92rem;" data-act="recipe">
+              ${icon('spark')} Tarif öner
+            </button>
+          </aside>
+        </div>
+
+        <section style="margin-top:1.8rem;padding-top:1.3rem;border-top:1.5px solid var(--line);width:100%;">
+          <div style="margin-bottom:.8rem;">
+            <h2>Bugün dolabınızdan ne pişer?</h2>
+            <p class="muted small">Dolabınızdaki ürünlerle hazırlayabileceğiniz örnek öğün fikirleri.</p>
+          </div>
+          <div class="meal-grid">
+            ${chefCarouselMeals.map(meal => `
+              <article class="meal-card">
+                <img class="meal-art" src="${meal.img}" onerror="this.onerror=null;this.src='${meal.fallback}';" alt="${esc(meal.title)}">
+                <div class="meal-body">
+                  <div class="row between">
+                    <span class="meal-tag">${esc(meal.meal)}</span>
+                    <span class="small muted">${esc(meal.time)}</span>
+                  </div>
+                  <h4>${esc(meal.title)}</h4>
+                  <p class="small muted">Dolaptan: ${esc(meal.uses.join(', '))}</p>
+                  <button type="button" class="btn" style="margin-top:auto;width:100%;" data-act="open-meal" data-id="${esc(meal.id)}">Tarifi gör</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>`;
+    }
+
+    const categoryMeta = {
+      top: { label: 'Süt ürünleri ve kahvaltılık', color: '#1B4321' },
+      middle: { label: 'Et ve şarküteri', color: '#C93B2B' },
+      bottom: { label: 'Unlu mamul ve diğer', color: '#F4976C' },
+      veg: { label: 'Sebze ve yeşillik', color: '#3F9660' },
+      freezer: { label: 'Donmuş gıda', color: '#1E4E8C' },
+      pantry: { label: 'Kuru gıda', color: '#8F5F2B' },
+      utility: { label: 'Ev ihtiyaçları', color: '#5B4378' }
+    };
+
+    const monthLabels = {
+      '2026-12': 'Aralık 2026',
+      '2026-11': 'Kasım 2026',
+      '2026-10': 'Ekim 2026',
+      '2026-09': 'Eylül 2026'
+    };
+
+    function formatMonthTitle(ym) {
+      if (monthLabels[ym]) return monthLabels[ym];
+      const [y, m] = ym.split('-');
+      const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      return `${months[Number(m) - 1] || m} ${y}`;
+    }
+
+    function buildDonutChartCard(headerHtml, prefix, chartKey) {
+      const rows = state.prices.filter(item => item.bought.startsWith(prefix));
+      const sum = rows.reduce((total, item) => total + lineTotal(item), 0);
+      const categories = Object.entries(categoryMeta)
+        .map(([code, meta]) => {
+          const catRows = rows.filter(item => item.shelf === code);
+          const val = catRows.reduce((total, item) => total + lineTotal(item), 0);
+          return {
+            code,
+            label: meta.label,
+            color: meta.color,
+            value: val,
+            items: catRows,
+            pct: sum > 0 ? Math.round((val / sum) * 1000) / 10 : 0
+          };
+        })
+        .filter(c => c.value > 0)
+        .sort((a, b) => b.value - a.value);
+
+      const activeCode = selectedChartSlice[chartKey];
+      const activeCat = categories.find(c => c.code === activeCode) || null;
+      if (activeCode && !activeCat) selectedChartSlice[chartKey] = null;
+
+      const radius = 52;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativePct = 0;
+
+      const circles = categories.map(cat => {
+        const arcLength = (cat.pct / 100) * circumference;
+        const dashOffset = -((cumulativePct / 100) * circumference);
+        cumulativePct += cat.pct;
+        const isSelected = (activeCat && activeCat.code) === cat.code;
+        const opacity = activeCat ? (isSelected ? '1' : '0.32') : '1';
+        const sw = isSelected ? '26' : '22';
+        return `<circle class="donut-slice" data-act="toggle-slice" data-chart="${esc(chartKey)}" data-cat="${esc(cat.code)}" cx="76" cy="76" r="${radius}" fill="none" stroke="${cat.color}" stroke-width="${sw}" stroke-dasharray="${arcLength} ${circumference}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 76 76)" style="opacity:${opacity};"/>`;
+      }).join('');
+
+      const summaryHtml = activeCat ? `
+        <div class="slice-detail-box">
+          <div class="row between" style="gap:.4rem;">
+            <div class="row" style="gap:.4rem;min-width:0;">
+              <span class="legend-dot" style="background:${activeCat.color};"></span>
+              <strong style="font-size:.9rem;color:var(--deep);">${esc(activeCat.label)}</strong>
+            </div>
+            <button type="button" class="text-btn" style="font-size:.78rem;padding:0;" data-act="toggle-slice" data-chart="${esc(chartKey)}" data-cat="${esc(activeCat.code)}">Tüm özet ↩</button>
+          </div>
+          <div class="row between" style="font-size:.86rem;">
+            <span><strong>${money(activeCat.value)}</strong> (${activeCat.items.length} kalem)</span>
+            <span class="badge fresh">%${numeric(activeCat.pct)}</span>
+          </div>
+          <div class="slice-detail-list">
+            ${activeCat.items.slice(0, 6).map(it => `
+              <div class="slice-detail-item">
+                <span class="muted">${esc(it.name)} (${amount(it)})</span>
+                <strong>${money(lineTotal(it))}</strong>
+              </div>
+            `).join('')}
+            ${activeCat.items.length > 6 ? `<p class="small muted">+${activeCat.items.length - 6} ürün daha...</p>` : ''}
+          </div>
+        </div>
+      ` : `
+        <div class="donut-legend">
+          ${categories.map(cat => `
+            <div class="legend-row" data-act="toggle-slice" data-chart="${esc(chartKey)}" data-cat="${esc(cat.code)}" role="button" tabindex="0" title="Detay için tıklayın">
+              <div class="row" style="gap:.42rem;min-width:0;">
+                <span class="legend-dot" style="background:${cat.color};"></span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cat.label)}</span>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <strong>%${numeric(cat.pct)}</strong> · <span class="muted">${money(cat.value)}</span>
+              </div>
+            </div>
+          `).join('') || '<p class="small muted">Bu dönem için kayıt yok.</p>'}
+        </div>
+      `;
+
+      return `<section class="donut-card">
+        ${headerHtml}
+        <div class="row between" style="align-items:baseline;">
+          <strong style="font:800 1.65rem/1.1 var(--display);color:var(--deep);">${money(sum)}</strong>
+          <span class="small muted">${activeCat ? 'Seçili dilim özeti' : 'Dilime tıklayarak özet açın'}</span>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-svg-box">
+            <svg class="donut-svg" viewBox="0 0 152 152" role="img" aria-label="Kategori yüzdelik dağılım grafiği">
+              <circle cx="76" cy="76" r="${radius}" fill="none" stroke="var(--surface-alt)" stroke-width="22"/>
+              ${circles}
+              <circle cx="76" cy="76" r="36" fill="var(--card)"/>
+              <text x="76" y="72" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="800" fill="var(--deep)">${activeCat ? `%${numeric(activeCat.pct)}` : 'Toplam'}</text>
+              <text x="76" y="88" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="10.5" font-weight="700" fill="var(--muted)">${activeCat ? esc(activeCat.label.split(' ')[0]) : '%100'}</text>
+            </svg>
+          </div>
+          ${summaryHtml}
+        </div>
+      </section>`;
+    }
+
+    function tableRows() {
+      const filterText = norm(priceQuery);
+      const buckets = new Map();
+      [...state.prices]
+        .sort((a, b) => b.bought.localeCompare(a.bought) || ((b.recorded || 0) - (a.recorded || 0)))
+        .forEach(item => {
+          const index = `${norm(item.name)}|${basisName(item)}`;
+          if (!buckets.has(index)) buckets.set(index, []);
+          buckets.get(index).push(item);
+        });
+
+      return [...buckets.values()]
+        .filter(([latest]) => norm(latest.name).includes(filterText) && (!marketFilter || latest.market === marketFilter))
+        .map(([latest, previous]) => {
+          const delta = previous && basis(previous) > 0 ? (basis(latest) / basis(previous) - 1) * 100 : null;
+          let deltaBadge = '<span class="muted">Aynı</span>';
+          if (delta !== null && Math.abs(delta) >= 0.1) {
+            if (delta > 0) deltaBadge = `<span style="color:var(--alarm);font-weight:700;">+${numeric(delta)}%</span>`;
+            else deltaBadge = `<span style="color:var(--green);font-weight:700;">${numeric(delta)}%</span>`;
+          }
+          return `<tr>
+            <td>
+              <strong>${esc(latest.name)}</strong>
+              <div class="small muted">${esc(latest.market)} · ${dateLabel(latest.bought)}</div>
+            </td>
+            <td class="num"><strong>${money(basis(latest))}</strong> / ${basisName(latest)}</td>
+            <td class="num">${previous ? `${money(basis(previous))} · ${deltaBadge}` : '—'}</td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="3">Bu filtrelerle eşleşen fiyat kaydı yok.</td></tr>';
+    }
+
+    function report() {
+      const availableMonths = [...new Set(state.prices.map(p => p.bought.slice(0, 7)))].sort((a, b) => b.localeCompare(a));
+      const defaultMonth = availableMonths[0] || '2026-12';
+      if (!selectedMonth || !availableMonths.includes(selectedMonth)) selectedMonth = defaultMonth;
+
+      const markets = [...new Set(state.prices.map(item => item.market))].sort((a, b) => a.localeCompare(b, 'tr'));
+      const totalSaved = state.history.reduce((sum, item) => sum + (item.saved || 0), 0);
+
+      // Ay bazlı tüketilen vs çöpe giden oranları
+      const monthConsumedList = state.history.filter(h => (h.consumed || '').startsWith(selectedMonth));
+      const monthWastedList = (state.wasted || []).filter(w => (w.wastedDate || '').startsWith(selectedMonth));
+      const monthConsumedVal = monthConsumedList.reduce((s, i) => s + lineTotal(i), 0);
+      const monthWastedVal = monthWastedList.reduce((s, i) => s + lineTotal(i), 0);
+      const monthTotalVal = monthConsumedVal + monthWastedVal;
+      const monthConsumedPct = monthTotalVal > 0 ? Math.round((monthConsumedVal / monthTotalVal) * 1000) / 10 : 100;
+      const monthWastedPct = monthTotalVal > 0 ? Math.round((100 - monthConsumedPct) * 10) / 10 : 0;
+
+      // Yıl (2026) bazlı tüketilen vs çöpe giden oranları
+      const yearConsumedList = state.history.filter(h => (h.consumed || '').startsWith('2026-'));
+      const yearWastedList = (state.wasted || []).filter(w => (w.wastedDate || '').startsWith('2026-'));
+      const yearConsumedVal = yearConsumedList.reduce((s, i) => s + lineTotal(i), 0);
+      const yearWastedVal = yearWastedList.reduce((s, i) => s + lineTotal(i), 0);
+      const yearTotalVal = yearConsumedVal + yearWastedVal;
+      const yearConsumedPct = yearTotalVal > 0 ? Math.round((yearConsumedVal / yearTotalVal) * 1000) / 10 : 100;
+      const yearWastedPct = yearTotalVal > 0 ? Math.round((100 - yearConsumedPct) * 10) / 10 : 0;
+
+      const monthlyHeader = `
+        <div class="row between" style="gap:.5rem;">
+          <h3>Aylık ev ve market harcaması</h3>
+          <select id="report-month" aria-label="Ay seçin" style="width:auto;min-width:138px;padding:.32rem .55rem;font-size:.84rem;font-weight:700;">
+            ${availableMonths.map(ym => `<option value="${esc(ym)}" ${ym === selectedMonth ? 'selected' : ''}>${esc(formatMonthTitle(ym))}</option>`).join('')}
+          </select>
+        </div>`;
+
+      const yearlyHeader = `
+        <div class="row between" style="gap:.5rem;">
+          <h3>2026 yıllık ev ve market harcaması</h3>
+          <span class="badge storage-pill">Tüm yıl</span>
+        </div>`;
+
+      return `
+        <section class="hero hero-rapor">
+          <div class="hero-copy">
+            <p class="kicker">Alışveriş defteri</p>
+            <h1>Sepet raporu</h1>
+            <p>Önlenen gıda israfı tasarrufunuz, aylık ve yıllık ev/market kategori dağılımınız ile ürün bazlı fiyat geçmişiniz.</p>
+          </div>
+          ${heroArtReport()}
+        </section>
+
+        <div class="report-top-three">
+          <section class="hero-waste-card">
+            <div>
+              <p class="kicker">Önlenen israf tasarrufu</p>
+              <div class="waste-big" style="margin-top:.35rem;">${money(totalSaved)}</div>
+            </div>
+
+            <div class="waste-pill-box" style="display:grid;gap:.55rem;">
+              <div>
+                <div class="row between" style="font-size:.78rem;margin-bottom:.22rem;">
+                  <strong style="color:#F8AE8B;">${esc(formatMonthTitle(selectedMonth))}</strong>
+                  <span><strong>%${numeric(monthConsumedPct)}</strong> tüketildi · <strong>%${numeric(monthWastedPct)}</strong> çöpe</span>
+                </div>
+                <div style="height:7px;border-radius:999px;background:rgba(255,253,247,0.18);overflow:hidden;display:flex;">
+                  <span style="width:${monthConsumedPct}%;background:#6BC48A;"></span>
+                  <span style="width:${monthWastedPct}%;background:#E86452;"></span>
+                </div>
+                <div class="row between" style="font-size:.74rem;opacity:.85;margin-top:.18rem;">
+                  <span>Tüketilen: ${money(monthConsumedVal)}</span>
+                  <span>Çöpe: ${money(monthWastedVal)}</span>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid rgba(255,253,247,0.18);padding-top:.45rem;">
+                <div class="row between" style="font-size:.78rem;margin-bottom:.22rem;">
+                  <strong style="color:#F8AE8B;">2026 Yılı</strong>
+                  <span><strong>%${numeric(yearConsumedPct)}</strong> tüketildi · <strong>%${numeric(yearWastedPct)}</strong> çöpe</span>
+                </div>
+                <div style="height:7px;border-radius:999px;background:rgba(255,253,247,0.18);overflow:hidden;display:flex;">
+                  <span style="width:${yearConsumedPct}%;background:#6BC48A;"></span>
+                  <span style="width:${yearWastedPct}%;background:#E86452;"></span>
+                </div>
+                <div class="row between" style="font-size:.74rem;opacity:.85;margin-top:.18rem;">
+                  <span>Tüketilen: ${money(yearConsumedVal)}</span>
+                  <span>Çöpe: ${money(yearWastedVal)}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          ${buildDonutChartCard(monthlyHeader, selectedMonth, 'monthly')}
+          ${buildDonutChartCard(yearlyHeader, '2026-', 'yearly')}
+        </div>
+
+        <section class="panel price-panel">
+          <div class="panel-heading">${icon('chart')}<h3>Geçmiş fiyatlar</h3></div>
+          <div class="table-filters">
+            <input id="price-search" type="search" placeholder="Ürün adı ara (örn. Tavuk, Yoğurt, Muz)" value="${esc(priceQuery)}">
+            <select id="market-filter">
+              <option value="">Tüm marketler</option>
+              ${markets.map(market => `<option value="${esc(market)}" ${market === marketFilter ? 'selected' : ''}>${esc(market)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Fiyat hafızası tablosu">
+            <table class="main-table">
+              <thead>
+                <tr>
+                  <th scope="col">Ürün ve market</th>
+                  <th scope="col" class="num">Son birim fiyat</th>
+                  <th scope="col" class="num">Önceki fiyat ve fark</th>
+                </tr>
+              </thead>
+              <tbody id="price-rows">${tableRows()}</tbody>
+            </table>
+          </div>
+        </section>`;
+    }
+
+    function settings() {
+      const config = state.settings;
+      const selectedDiets = config.diets || ['Standart / Dengeli'];
+      const selectedAllergies = config.allergies || [];
+      const isDark = config.theme === 'dark';
+      const shelves = state.shelves || [...defaultFridgeShelves, ...defaultSeparateShelves];
+
+      return `
+        <section class="hero hero-ayarlar">
+          <div class="hero-copy">
+            <p class="kicker">Ev ve uygulama tercihleri</p>
+            <h1>Ayarlar</h1>
+            <p>Beslenme profilinizi, dolap bölme düzeninizi, hane üyelerinizi, görünüm temasını ve veri/gizlilik haklarınızı yönetin.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 120" fill="none">
+            <circle cx="90" cy="60" r="38" stroke="#F4976C" stroke-width="2.2" fill="rgba(255,253,249,0.1)"/>
+            <circle cx="90" cy="60" r="14" stroke="#FFFDF9" stroke-width="2.2"/>
+            <path d="M90 14v10M90 96v10M44 60h10M126 60h10M57 27l7 7M116 86l7 7M123 27l-7 7M64 86l-7 7" stroke="#F4976C" stroke-width="2.4" stroke-linecap="round"/>
+          </svg></div>
+        </section>
+
+        <div class="setting-grid">
+          <section class="panel setting-card-green stack">
+            <div class="setting-head">
+              <span class="tile">${icon('chef')}</span>
+              <div>
+                <h2>Beslenme ve alerji profili</h2>
+                <p class="small muted">Dolap Şefi tarifleri ve ürün uyarıları buna göre filtrelenir.</p>
+              </div>
+            </div>
+
+            <form class="stack" data-form="settings">
+              <div class="field">
+                <span>Beslenme tarzı</span>
+                <div class="diet-grid">
+                  ${dietOptions.map(d => `<button type="button" class="diet-chip" data-act="toggle-diet" data-id="${esc(d)}" aria-pressed="${selectedDiets.includes(d)}">${esc(d)}</button>`).join('')}
+                  <button type="button" class="diet-chip other-chip" data-act="toggle-other-diet" aria-pressed="${customDietOpen}">+ Diğer (Özel filtre)</button>
+                </div>
+              </div>
+
+              <div id="custom-diet-box" ${customDietOpen ? '' : 'hidden'} class="stack" style="background:var(--card);padding:.75rem;border-radius:10px;border:1.5px solid var(--line);">
+                <label class="field">
+                  Özel beslenme hassasiyetiniz
+                  <div class="row">
+                    <input id="custom-diet-input" maxlength="120" placeholder="Örn. Histamin intoleransı" value="${esc(config.customDietText || '')}">
+                    <button type="button" class="btn primary" data-act="analyze-diet">Uygula</button>
+                  </div>
+                </label>
+                <div id="custom-diet-result">
+                  ${config.customDietAnalysis ? `
+                    <div class="ai-analysis-card">
+                      <p class="kicker">Özel beslenme filtresi aktif</p>
+                      <p class="small"><strong>${esc(config.customDietAnalysis.label)}:</strong> ${esc(config.customDietAnalysis.summary)}</p>
+                    </div>` : ''}
+                </div>
+              </div>
+
+              <div class="field">
+                <span>Alerjenler ve kaçınılan içerikler</span>
+                <div class="diet-grid">
+                  ${allergyChips.map(a => `<button type="button" class="diet-chip allergy-chip" data-act="toggle-allergy" data-id="${esc(a.id)}" aria-pressed="${selectedAllergies.includes(a.id)}">${esc(a.label)}</button>`).join('')}
+                </div>
+              </div>
+
+              <label class="field">
+                Haftalık alışveriş günü
+                <select name="shopping">
+                  ${days.map((label, index) => `<option value="${index}" ${index === config.shopping ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
+              </label>
+
+              <div><button class="btn primary" type="submit">${icon('check')} Tercihleri kaydet</button></div>
+            </form>
+          </section>
+
+          <section class="panel setting-card-amber stack">
+            <div class="setting-head">
+              <span class="tile">${icon('fridge')}</span>
+              <div>
+                <h2>Dolap düzenimi özelleştir</h2>
+                <p class="muted small">Kendi mutfağınıza göre yeni bölme ekleyin veya adlandırın.</p>
+              </div>
+            </div>
+            <div>
+              ${shelves.map(s => `
+                <div class="list-line">
+                  <div class="row" style="min-width:0;">
+                    <span class="tile" style="width:34px;height:34px;background:var(--card);">${icon(s.glyph)}</span>
+                    <div style="min-width:0;">
+                      <strong>${esc(s.title)}</strong>
+                      <p class="small muted">${s.group === 'fridge' ? 'Buzdolabı içi' : 'Ayrı modül'}</p>
+                    </div>
+                  </div>
+                  <div class="row" style="gap:.3rem;flex:none;">
+                    <button type="button" class="btn icon-btn" data-act="rename-shelf" data-id="${esc(s.code)}" title="Adını değiştir">${icon('edit')}</button>
+                    <button type="button" class="btn icon-btn" data-act="delete-shelf" data-id="${esc(s.code)}" ${shelves.length <= 2 ? 'disabled' : ''} title="Bölmeyi sil">${icon('trash')}</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <form class="stack" data-form="add-shelf" style="background:var(--card);padding:.85rem;border-radius:11px;border:1.5px solid var(--line);">
+              <label class="field">
+                Yeni raf / bölme adı
+                <input name="title" maxlength="40" required placeholder="Örn. Kahvaltılık çekmecesi veya İçecek rafı">
+              </label>
+              <label class="field">
+                Konum türü
+                <select name="group">
+                  <option value="fridge">Buzdolabı ana gövde içi</option>
+                  <option value="separate">Ayrı modül (Kiler / Dondurucu)</option>
+                </select>
+              </label>
+              <button type="submit" class="btn accent">${icon('plus')} Yeni bölme ekle</button>
+            </form>
+          </section>
+
+          <section class="stack">
+            <div class="panel setting-card-teal stack">
+              <div class="setting-head">
+                <span class="tile">${icon(isDark ? 'moon' : 'sun')}</span>
+                <div>
+                  <h2>Görünüm ve tema</h2>
+                  <p class="muted small">Sıcak krem açık tema veya göz dostu koyu tema seçin.</p>
+                </div>
+              </div>
+              <div class="theme-switch" role="group" aria-label="Tema seçimi">
+                <button type="button" class="theme-opt" data-act="set-theme" data-id="light" aria-pressed="${!isDark}">
+                  ${icon('sun')} Açık mod
+                </button>
+                <button type="button" class="theme-opt" data-act="set-theme" data-id="dark" aria-pressed="${isDark}">
+                  ${icon('moon')} Koyu mod
+                </button>
+              </div>
+            </div>
+
+            <div class="panel setting-card-sage stack">
+              <div class="setting-head between">
+                <div class="row" style="gap:.65rem;">
+                  <span class="tile">${icon('bell')}</span>
+                  <div>
+                    <h2>Hane üyeleri</h2>
+                    <p class="small muted">Ortak dolap bildirimleri ve paylaşım</p>
+                  </div>
+                </div>
+                <button type="button" class="btn accent" style="padding:.35rem .65rem;min-height:34px;font-size:.8rem;" data-act="invite-member">
+                  ${icon('share')} Davet et
+                </button>
+              </div>
+              <div>
+                ${config.members.map(member => `
+                  <div class="member-row">
+                    <span class="avatar">${init(member)}</span>
+                    <div class="member-name-wrap">
+                      <strong>${esc(member)}</strong>
+                      ${member === config.active ? '<span class="active-tag">Aktif üye</span>' : ''}
+                    </div>
+                    <div class="row" style="gap:.3rem;">
+                      <button type="button" class="btn icon-btn" data-act="edit-member" data-id="${esc(member)}" title="İsmi düzenle">${icon('edit')}</button>
+                      <button type="button" class="btn icon-btn" data-act="remove-member" data-id="${esc(member)}" ${config.members.length < 2 ? 'disabled' : ''} title="Üyeyi çıkar">${icon('trash')}</button>
+                    </div>
+                  </div>`).join('')}
+              </div>
+              <form class="actions" data-form="member">
+                <input name="name" maxlength="35" required placeholder="Yeni üye adı" style="flex:1">
+                <button class="btn primary" type="submit">Ekle</button>
+              </form>
+              <label class="field">
+                Bu cihazdaki aktif üye
+                <select id="active-member">${memberOptions(config.active)}</select>
+              </label>
+            </div>
+
+            <div class="panel setting-card-legal stack">
+              <div class="setting-head">
+                <span class="tile">${icon('shield')}</span>
+                <div>
+                  <h2>Yasal metinler, destek ve veri yönetimi</h2>
+                  <p class="small muted">KVKK, gizlilik, veri yedekleme ve destek merkezi</p>
+                </div>
+              </div>
+              <div class="legal-list">
+                <button type="button" class="legal-btn" data-act="legal-modal" data-id="contact">
+                  <span class="row">${icon('mail')} Bize Ulaşın &amp; Destek</span>
+                  <span>→</span>
+                </button>
+                <button type="button" class="legal-btn" data-act="legal-modal" data-id="kvkk">
+                  <span class="row">${icon('shield')} KVKK Aydınlatma Metni</span>
+                  <span>→</span>
+                </button>
+                <button type="button" class="legal-btn" data-act="legal-modal" data-id="privacy">
+                  <span class="row">${icon('doc')} Gizlilik Politikası &amp; Çerez Tercihleri</span>
+                  <span>→</span>
+                </button>
+                <button type="button" class="legal-btn" data-act="legal-modal" data-id="terms">
+                  <span class="row">${icon('doc')} Kullanım Koşulları &amp; Açık Rıza</span>
+                  <span>→</span>
+                </button>
+                <button type="button" class="legal-btn" data-act="legal-modal" data-id="export-json">
+                  <span class="row">${icon('download')} Verilerimi İndir (JSON)</span>
+                  <span>→</span>
+                </button>
+                <button type="button" class="legal-btn danger" data-act="legal-modal" data-id="delete-account">
+                  <span class="row">${icon('trash')} Hesabı / Verileri Sil</span>
+                  <span>→</span>
+                </button>
+              </div>
+              <div style="border-top:1px dashed var(--line);padding-top:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                <span class="small muted">Örnek mutfak verilerini yükle:</span>
+                <button class="btn" type="button" style="min-height:34px;padding:.3rem .7rem;font-size:.82rem;" data-act="reset">Demo verilerini sıfırla</button>
+              </div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function openLegalModal(type) {
+      if (type === 'contact') {
+        modal('Bize Ulaşın & Destek', `
+          <form class="stack" data-form="contact-support">
+            <div style="background:var(--sage);border:1.5px solid var(--green);padding:.8rem;border-radius:11px;">
+              <p class="kicker">7/24 Mutfak Destek Hattı</p>
+              <p class="small" style="margin-top:.2rem;">Uygulama ile ilgili soru, öneri veya hata bildirimlerinizi bize doğrudan iletebilirsiniz. E-posta: <strong>destek@dolapdolu.app</strong></p>
+            </div>
+            <label class="field">Konu başlığı
+              <select name="topic">
+                <option>Genel soru / Kullanım desteği</option>
+                <option>Fiş okuma &amp; SKT tahmini bildirimi</option>
+                <option>Öneri ve yeni özellik talebi</option>
+                <option>KVKK ve veri gizliliği başvurusu</option>
+              </select>
+            </label>
+            <label class="field">E-posta adresiniz<input type="email" name="email" required placeholder="ornek@eposta.com"></label>
+            <label class="field">Mesajınız<textarea name="message" required placeholder="Size nasıl yardımcı olabiliriz?"></textarea></label>
+            ${submitBar('Mesajı gönder')}
+          </form>`);
+        return;
+      }
+
+      if (type === 'kvkk') {
+        modal('KVKK Aydınlatma Metni', `
+          <div class="stack" style="font-size:.9rem;line-height:1.55;">
+            <div style="background:var(--card);border:1.5px solid var(--line);padding:.85rem;border-radius:11px;">
+              <p class="kicker">6698 Sayılı Kişisel Verilerin Korunması Kanunu</p>
+              <p style="margin-top:.3rem;"><strong>Veri Sorumlusu:</strong> Dolap Dolu Mutfak Asistanı Uygulaması</p>
+            </div>
+            <p><strong>1. İşlenen Kişisel Veriler:</strong> Uygulama içerisinde oluşturduğunuz hane üyesi adları, mutfak envanteri, market fişi kalemleri, beslenme/alerjen tercihleri ve harcama kayıtları yalnızca cihazınızın yerel tarayıcı belleğinde (LocalStorage) saklanır.</p>
+            <p><strong>2. Veri İşleme Amacı:</strong> Gıda israfını önlemek, son tüketim tarihi hatırlatmaları oluşturmak, kişiselleştirilmiş tarif önerileri sunmak ve hane içi alışveriş planlamasını kolaylaştırmak amacıyla işlenmektedir.</p>
+            <p><strong>3. İlgili Kişinin Hakları (KVKK m.11):</strong> Dilediğiniz zaman Ayarlar ekranından verilerinizi <strong>JSON formatında dışa aktarabilir</strong> veya tek tıkla <strong>kalıcı olarak silebilirsiniz</strong>.</p>
+            <div class="actions"><button type="button" class="btn primary" data-act="close">Okudum, anladım</button></div>
+          </div>`);
+        return;
+      }
+
+      if (type === 'privacy') {
+        const analyticsChecked = state.settings.cookieAnalytics !== false;
+        const persChecked = state.settings.cookiePersonalization !== false;
+        modal('Gizlilik Politikası & Çerez Tercihleri', `
+          <form class="stack" data-form="save-cookies">
+            <p class="small muted">Dolap Dolu, verilerinizi varsayılan olarak yalnızca kendi cihazınızda tutar. Tarayıcı depolama ve deneyim tercihlerinizi aşağıdan yönetebilirsiniz:</p>
+            <div class="list-line">
+              <div>
+                <strong>Zorunlu yerel depolama (LocalStorage)</strong>
+                <p class="small muted">Dolap stoklarınız, alışveriş listeniz ve tema ayarlarınız için gereklidir.</p>
+              </div>
+              <input type="checkbox" checked disabled>
+            </div>
+            <div class="list-line">
+              <div>
+                <strong>Akıllı tarif ve fiyat kişiselleştirme</strong>
+                <p class="small muted">Beslenme profilinize göre alerjen uyarıları ve raf rengi analizleri sunar.</p>
+              </div>
+              <input type="checkbox" name="personalization" ${persChecked ? 'checked' : ''}>
+            </div>
+            <div class="list-line">
+              <div>
+                <strong>Anonim performans ve israf ölçümü</strong>
+                <p class="small muted">Önlenen gıda israfı tasarrufu istatistiklerini hesaplar.</p>
+              </div>
+              <input type="checkbox" name="analytics" ${analyticsChecked ? 'checked' : ''}>
+            </div>
+            ${submitBar('Tercihleri kaydet')}
+          </form>`);
+        return;
+      }
+
+      if (type === 'terms') {
+        const consentChecked = state.settings.explicitConsent !== false;
+        modal('Kullanım Koşulları & Açık Rıza', `
+          <form class="stack" data-form="save-consent">
+            <div style="background:var(--card);border:1.5px solid var(--line);padding:.85rem;border-radius:11px;font-size:.88rem;">
+              <p><strong>Kullanım Koşulları Özeti:</strong></p>
+              <ul style="padding-left:1.1rem;margin-top:.35rem;">
+                <li>Tahmini son tüketim tarihleri (SKT) bilgilendirme amaçlıdır; tüketim öncesinde ürünün fiziksel durumunu kontrol ediniz.</li>
+                <li>Alerjen ve beslenme filtreleri yardımcı niteliktedir; paketli ürünlerin etiket içeriklerini mutlaka doğrulayınız.</li>
+                <li>Online market sepet tutarları örnek karşılaştırma amaçlıdır.</li>
+              </ul>
+            </div>
+            <label class="row" style="align-items:flex-start;gap:.55rem;background:var(--sage);padding:.75rem;border-radius:10px;border:1px solid var(--green);">
+              <input type="checkbox" name="explicitConsent" ${consentChecked ? 'checked' : ''} style="margin-top:3px;">
+              <span class="small">Beslenme ve alerjen tercihlerimin yalnızca bu cihazda kişiselleştirilmiş tarif önerileri oluşturmak amacıyla işlenmesine <strong>açık rıza</strong> veriyorum.</span>
+            </label>
+            ${submitBar('Onayla ve kaydet')}
+          </form>`);
+        return;
+      }
+
+      if (type === 'export-json') {
+        modal('Verilerimi İndir (JSON)', `
+          <div class="stack">
+            <p class="small">Ortak dolap stoklarınız (<strong>${state.stock.length} ürün</strong>), fiyat geçmişiniz (<strong>${state.prices.length} kayıt</strong>), tüketim geçmişiniz, alışveriş listeniz ve uygulama ayarlarınız taşınabilir <strong>JSON</strong> dosyası olarak hazırlanır.</p>
+            <div style="background:var(--card);border:1.5px dashed var(--deep);padding:.85rem;border-radius:11px;">
+              <p class="kicker">Dosya içeriği özeti</p>
+              <p class="small muted" style="margin-top:.2rem;">Dosya adı: <strong>dolap-dolu-verilerim-${day()}.json</strong> · UTF-8 formatında tam yedek</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" data-act="download-json-now">${icon('download')} JSON dosyasını indir</button>
+              <button type="button" class="btn" data-act="close">Kapat</button>
+            </div>
+          </div>`);
+        return;
+      }
+
+      if (type === 'delete-account') {
+        modal('Hesabı / Verileri Sil', `
+          <form class="stack" data-form="delete-all-data">
+            <div style="background:var(--alarm-bg);border:1.5px solid var(--alarm-line);padding:.85rem;border-radius:11px;color:var(--alarm);">
+              <strong>Dikkat: Bu işlem geri alınamaz!</strong>
+              <p class="small" style="margin-top:.25rem;color:var(--ink);">Tarayıcınızda kayıtlı tüm dolap ürünleri, fiş ve fiyat geçmişi, alışveriş listesi ve hane ayarları kalıcı olarak silinecektir.</p>
+            </div>
+            <label class="row" style="gap:.5rem;">
+              <input type="checkbox" required>
+              <span class="small">Tüm yerel verilerimin ve hesap ayarlarımın kalıcı olarak silinmesini onaylıyorum.</span>
+            </label>
+            <div class="actions">
+              <button type="submit" class="btn" style="background:#B91C1C;border-color:#7F1D1D;color:#FFFDF7;">${icon('trash')} Tüm verileri kalıcı olarak sil</button>
+              <button type="button" class="btn" data-act="close">Vazgeç</button>
+            </div>
+          </form>`);
+      }
+    }
+
+    function render() {
+      applyTheme();
+      const page = getTab();
+      const isDark = state.settings.theme === 'dark';
+      nav.innerHTML = Object.entries(tabs)
+        .map(([code, [label, glyph]]) => `<button class="row" type="button" data-act="nav" data-id="${code}" ${page === code ? 'aria-current="page"' : ''}>${icon(glyph)} <span>${label}</span></button>`)
+        .join('');
+      topTools.innerHTML = `
+        <span class="member-pill" title="Aktif hane üyesi">${esc(state.settings.active)}</span>
+        <button type="button" class="btn icon-btn" data-act="toggle-theme-quick" title="${isDark ? 'Açık moda geç' : 'Koyu moda geç'}" aria-label="Tema değiştir">
+          ${icon(isDark ? 'sun' : 'moon')}
+        </button>
+      `;
+      main.innerHTML = ({ dolap: fridge, sef: chef, rapor: report, ayarlar: settings })[page]();
+    }
+
+    const shelfOptions = value => (state.shelves || [...defaultFridgeShelves, ...defaultSeparateShelves])
+      .map(s => `<option value="${esc(s.code)}" ${s.code === value ? 'selected' : ''}>${esc(s.title)}</option>`).join('');
+    const memberOptions = value => state.settings.members.map(member => `<option value="${esc(member)}" ${member === value ? 'selected' : ''}>${esc(member)}</option>`).join('');
+
+    function modal(title, body) {
+      document.querySelector('#dialog-title').textContent = title;
+      document.querySelector('#dialog-body').innerHTML = body;
+      if (!dialog.open) dialog.showModal();
+    }
+
+    const submitBar = label => `<div class="actions full" style="margin-top:.5rem;"><button class="btn primary" type="submit">${label}</button><button class="btn" type="button" data-act="close">Vazgeç</button></div>`;
+    const unitValues = { 'adet': 'Adet', 'g': 'Gram (g)', 'kg': 'Kilogram (kg)', 'paket': 'Tekil / paket' };
+
+    function edit(item) {
+      const value = item || { shelf: 'top', unit: 'adet', qty: 1, member: state.settings.active, bought: day(), expires: day(4), price: '', market: '' };
+      const oldPrice = state.prices.find(entry => entry.id === (item && item.purchaseId));
+      modal(item ? 'Ürünü düzenle' : 'Ortak dolaba ekle', `
+        <form class="form-grid" data-form="product">
+          <input type="hidden" name="id" value="${esc((item && item.id))}">
+          <label class="field full">Ürün adı<input name="name" required maxlength="65" value="${esc((item && item.name))}" placeholder="Örn. Süzme yoğurt"></label>
+          <label class="field">Bölme / Raf<select name="shelf">${shelfOptions(value.shelf)}</select></label>
+          <label class="field">Ekleyen üye<select name="member">${memberOptions(value.member)}</select></label>
+          <label class="field">Miktar türü<select name="type"><option value="piece" ${value.unit === 'adet' ? 'selected' : ''}>Adetli</option><option value="single" ${value.unit !== 'adet' ? 'selected' : ''}>Gramaj / Tekil</option></select></label>
+          <label class="field" data-unit-field ${value.unit === 'adet' ? 'hidden' : ''}>Birim<select name="unit">${Object.entries(unitValues).filter(([u]) => u !== 'adet').map(([u, l]) => `<option value="${u}" ${u === value.unit ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="field">Miktar<input name="qty" required type="number" min="${value.unit === 'adet' ? 1 : .01}" step="${value.unit === 'adet' ? 1 : .01}" max="100000" value="${esc(value.qty)}"></label>
+          <label class="field">Alış fiyatı (TL)<input name="price" required type="number" min="0" step=".01" max="1000000" value="${esc(value.price)}"></label>
+          <label class="field">Alış tarihi<input name="bought" required type="date" max="${day()}" value="${esc(value.bought)}"></label>
+          <label class="field" data-date-field ${value.shelf === 'utility' ? 'hidden' : ''}>
+            <span data-date-label>${value.shelf === 'freezer' ? 'Buzluk takip tarihi' : 'Son tüketim tarihi'}</span>
+            <input name="expires" type="date" ${['utility', 'freezer'].includes(value.shelf) ? '' : 'required'} value="${esc(value.expires)}">
+          </label>
+          <label class="field full">Market / pazar<input name="market" maxlength="55" value="${esc((oldPrice && oldPrice.market) || value.market)}" placeholder="Örn. Migros / Mahalle Pazarı"></label>
+          ${submitBar(item ? 'Değişiklikleri kaydet' : 'Dolaba ekle')}
+        </form>`);
+    }
+
+    function dateModal(item) {
+      modal('Tarihi güncelle', `
+        <form class="stack" data-form="date">
+          <input name="id" type="hidden" value="${esc(item.id)}">
+          <p><strong>${esc(item.name)}</strong></p>
+          <label class="field">Son tüketim tarihi<input name="expires" type="date" required value="${esc(item.expires)}"></label>
+          ${submitBar('Tarihi kaydet')}
+        </form>`);
+    }
+
+    function scan() {
+      modal('Fişi okut · Fotoğraf çek veya yükle', `
+        <div class="stack">
+          <p class="small muted">Market fişinizin fotoğrafını çekin veya galeriden yükleyin; ürünler, fiyatlar ve tahmini son tüketim tarihleri otomatik ayrıştırılsın.</p>
+          <div class="upload-grid">
+            <label class="upload-card">
+              <span class="tile">${icon('camera')}</span>
+              <strong>Fotoğraf çek</strong>
+              <small class="muted">Telefon kamerasını aç</small>
+              <input type="file" accept="image/*" capture="environment" data-receipt-file hidden>
+            </label>
+            <label class="upload-card">
+              <span class="tile">${icon('upload')}</span>
+              <strong>Fotoğraf yükle</strong>
+              <small class="muted">Galeriden / dosyadan seç</small>
+              <input type="file" accept="image/*" data-receipt-file hidden>
+            </label>
+          </div>
+          <div style="border-top:1px dashed var(--line);padding-top:.72rem;text-align:center;">
+            <button type="button" class="text-btn" data-act="scan-demo-preview">Veya örnek market fişi ile önizleme yap →</button>
+          </div>
+        </div>`);
+    }
+
+    function renderParsedReceipt(previewUrl, fileName) {
+      const total = receipt.reduce((sum, [, , , unit, price], index) => sum + price * (unit === 'adet' ? receipt[index][2] : 1), 0);
+      modal('Ayrıştırılan fiş ürünleri', `
+        <form class="stack" data-form="scan">
+          ${previewUrl ? `
+            <div style="text-align:center;">
+              <img src="${previewUrl}" alt="Yüklenen fiş" style="max-height:150px;border-radius:10px;border:1px solid var(--line);">
+              <p class="small muted" style="margin-top:.25rem;">${esc(fileName || 'Fiş fotoğrafı okundu')}</p>
+            </div>` : `
+            <div class="receipt">
+              <p class="kicker">Migros · Örnek market fişi</p>
+              <p class="small muted">${dateLabel(day())} &nbsp; · &nbsp; Fiş No: 0418</p>
+              ${receipt.map(([name, , qty, unit, price]) => `<div class="receipt-line"><span>${qty} ${unit} ${name}</span><span>${money(price * (unit === 'adet' ? qty : 1))}</span></div>`).join('')}
+              <div class="receipt-line"><strong>Toplam</strong><strong>${money(total)}</strong></div>
+            </div>`}
+          <label class="field">Ekleyen üye<select name="member">${memberOptions(state.settings.active)}</select></label>
+          ${receipt.map(([name, shelf, qty, unit, price, offset], index) => `
+            <div class="scan-row">
+              <div class="row between"><strong>${name}</strong><span class="small muted">${amount({ qty, unit })} · ${money(price * (unit === 'adet' ? qty : 1))}</span></div>
+              <div class="form-grid">
+                <label class="field">Bölme<select name="shelf${index}">${shelfOptions(shelf)}</select></label>
+                <label class="field">Tahmini SKT<input type="date" required name="expires${index}" value="${day(offset)}"></label>
+              </div>
+            </div>`).join('')}
+          ${submitBar('Tümünü dolaba aktar')}
+        </form>`);
+    }
+
+    function notice(member, productName, actionText) {
+      state.notices.unshift({ member, product: productName, action: actionText, date: day() });
+      state.notices = state.notices.slice(0, 12);
+    }
+
+    function purchase(item, market) {
+      if (!item.purchaseId) item.purchaseId = id();
+      const record = { ...item, id: item.purchaseId, market: market || 'Belirtilmedi', recorded: Date.now() };
+      const index = state.prices.findIndex(entry => entry.id === item.purchaseId);
+      if (index >= 0) state.prices[index] = record;
+      else state.prices.unshift(record);
+    }
+
+    function consumed(item, qty) {
+      const saved = left(item.expires) >= 0 && left(item.expires) <= 3 ? (item.unit === 'adet' ? item.price * qty : item.price) : 0;
+      const histItem = { ...item, id: id(), qty, consumed: day(), recorded: Date.now(), saved };
+      state.history.push(histItem);
+      addHistoryItemToShoppingList(histItem, 'Bu hafta tüketilenlerden');
+      state.stock = state.stock.filter(entry => entry.id !== item.id);
+      selected.delete(item.id);
+      return `${item.name} tüketilenlere ve haftalık alışveriş listesine eklendi.`;
+    }
+
+    function markAsWasted(item) {
+      if (!state.wasted) state.wasted = [];
+      state.wasted.push({
+        ...item,
+        id: id(),
+        wastedDate: day(),
+        reason: left(item.expires) < 0 ? 'Son tüketim tarihi geçti' : 'Bozuldu / tüketilemedi'
+      });
+      state.stock = state.stock.filter(entry => entry.id !== item.id);
+      selected.delete(item.id);
+      return `${item.name} çöpe gidenler listesine eklendi.`;
+    }
+
+    function freezerDate(shelf, former, provided) {
+      return shelf === 'utility' ? '' : shelf === 'freezer' && (!provided || former && former.shelf !== 'freezer' && provided === former.expires) ? day(freezerDays[(former && former.shelf)] || 90) : provided;
+    }
+
+    document.addEventListener('click', event => {
+      if (event.target.closest('.skip')) { event.preventDefault(); main.focus(); main.scrollIntoView(); return; }
+      const button = event.target.closest('[data-act]');
+      if (!button) return;
+      const { act, id: identifier } = button.dataset;
+      const item = state.stock.find(entry => entry.id === identifier);
+
+      if (act === 'nav') { if (getTab() !== identifier) location.hash = identifier; return; }
+      if (act === 'close') { dialog.close(); return; }
+
+      if (act === 'toggle-theme-quick') {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+        touch(state.settings.theme === 'dark' ? 'Koyu mod açıldı.' : 'Açık mod açıldı.');
+        return;
+      }
+
+      if (act === 'set-theme') {
+        state.settings.theme = identifier;
+        touch(identifier === 'dark' ? 'Koyu mod aktif edildi.' : 'Açık mod aktif edildi.');
+        return;
+      }
+
+      if (act === 'toggle-shelf') {
+        if (collapsedShelves.has(identifier)) collapsedShelves.delete(identifier);
+        else collapsedShelves.add(identifier);
+        render();
+        return;
+      }
+
+      if (act === 'toggle-all-shelves') {
+        const shelves = state.shelves || [...defaultFridgeShelves, ...defaultSeparateShelves];
+        const allClosed = shelves.length > 0 && shelves.every(s => collapsedShelves.has(s.code));
+        if (allClosed) collapsedShelves.clear();
+        else shelves.forEach(s => collapsedShelves.add(s.code));
+        render();
+        return;
+      }
+
+      if (act === 'toggle-slice') {
+        const chartKey = button.dataset.chart;
+        const catCode = button.dataset.cat;
+        if (chartKey && catCode) {
+          selectedChartSlice[chartKey] = selectedChartSlice[chartKey] === catCode ? null : catCode;
+          render();
+        }
+        return;
+      }
+
+      if (act === 'all' || act === 'alert' || act === 'history') {
+        filter = (filter === act && act !== 'all') ? 'all' : act;
+        render();
+        return;
+      }
+
+      if (act === 'sync-week-list') {
+        const weekItems = state.history.filter(h => daysSince(h.consumed) <= 7);
+        weekItems.forEach(h => addHistoryItemToShoppingList(h, 'Bu hafta tüketilenlerden'));
+        touch(`${weekItems.length} ürün haftalık alışveriş listesine aktarıldı.`);
+        return;
+      }
+
+      if (act === 'readd-history') {
+        const h = state.history.find(entry => entry.id === identifier);
+        if (h) {
+          addHistoryItemToShoppingList(h, 'Tüketilenlerden eklendi');
+          touch(`${h.name} alışveriş listesine eklendi.`);
+        }
+        return;
+      }
+
+      if (act === 'scan') { scan(); return; }
+      if (act === 'scan-demo-preview') { renderParsedReceipt(null, null); return; }
+      if (act === 'add' || (act === 'edit' && item)) { edit(item); return; }
+      if (act === 'date' && item) { dateModal(item); return; }
+
+      if (act === 'waste' && item) {
+        touch(markAsWasted(item));
+        return;
+      }
+
+      if (item && ['plus', 'minus', 'consume'].includes(act)) {
+        if (act === 'plus') { item.qty++; touch(); }
+        else if (act === 'minus' && item.qty > 1) { item.qty--; item.used = (item.used || 0) + 1; touch(); }
+        else touch(consumed(item, act === 'minus' ? (item.used || 0) + 1 : item.qty));
+        return;
+      }
+
+      if (act === 'list-plus') {
+        const entry = state.list.find(e => e.id === identifier);
+        if (entry) {
+          const step = entry.unit === 'Gram' ? 100 : entry.unit === 'Kg' ? 0.5 : 1;
+          entry.qty = Math.round((entry.qty + step) * 10) / 10;
+          touch();
+        }
+        return;
+      }
+      if (act === 'list-minus') {
+        const entry = state.list.find(e => e.id === identifier);
+        if (entry) {
+          const step = entry.unit === 'Gram' ? 100 : entry.unit === 'Kg' ? 0.5 : 1;
+          if (entry.qty > step) { entry.qty = Math.round((entry.qty - step) * 10) / 10; touch(); }
+          else { state.list = state.list.filter(e => e.id !== identifier); touch('Ürün listeden çıkarıldı.'); }
+        }
+        return;
+      }
+      if (act === 'remove-list') {
+        state.list = state.list.filter(entry => entry.id !== identifier);
+        touch('Ürün listeden çıkarıldı.');
+        return;
+      }
+
+      if (act === 'select-market') {
+        selectedMarketIndex = Number(identifier);
+        render();
+        return;
+      }
+
+      if (act === 'transfer-market') {
+        const quotes = calculateMarketQuotes();
+        const m = quotes[selectedMarketIndex] || quotes[0];
+        if (!m) return;
+        modal(`${m.name} — Sepet aktarımı`, `
+          <div class="stack">
+            <div style="background:var(--sage);border:1.5px solid var(--green);padding:.88rem;border-radius:12px;">
+              <p class="kicker" style="margin-bottom:.22rem;">Sepet eşleştirildi</p>
+              <p><strong>${state.list.length} kalem</strong> alışveriş ürününüz <strong>${esc(m.name)}</strong> sepetine aktarıldı.</p>
+              <p class="small muted" style="margin-top:.28rem;">Tahmini tutar: <strong>${money(m.total)}</strong> · ${esc(m.delivery)}</p>
+            </div>
+            <div>
+              ${state.list.map(i => `<div class="list-line"><span>${esc(capitalize(i.name))}</span><strong>${numeric(i.qty)} ${esc(formatListUnit(i.unit))}</strong></div>`).join('')}
+            </div>
+            <button type="button" class="btn primary" data-act="close">Tamam</button>
+          </div>`);
+        return;
+      }
+
+      if (act === 'method') { method = Number(identifier); generated = false; render(); return; }
+      if (act === 'recipe') { generated = true; document.querySelector('#recipes').innerHTML = chefResults(); return; }
+
+      if (act === 'open-meal') {
+        const meal = chefCarouselMeals.find(m => m.id === identifier);
+        if (!meal) return;
+        modal(meal.title, `
+          <div class="stack">
+            <img src="${meal.img}" onerror="this.onerror=null;this.src='${meal.fallback}';" alt="${esc(meal.title)}" style="width:100%;height:190px;object-fit:cover;border-radius:12px;">
+            <p class="kicker">${esc(meal.meal)} · ${esc(meal.time)}</p>
+            <h4>Malzemeler</h4>
+            <ul style="padding-left:1.2rem;">${meal.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+            <h4>Hazırlanışı</h4>
+            <ol style="padding-left:1.2rem;">${meal.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+            <button type="button" class="btn primary" data-act="close">Kapat</button>
+          </div>`);
+        return;
+      }
+
+      if (act === 'toggle-diet') {
+        const diets = new Set(state.settings.diets || []);
+        if (diets.has(identifier)) diets.delete(identifier);
+        else {
+          if (identifier === 'Standart / Dengeli') diets.clear();
+          else diets.delete('Standart / Dengeli');
+          diets.add(identifier);
+        }
+        if (!diets.size) diets.add('Standart / Dengeli');
+        state.settings.diets = [...diets];
+        save();
+        render();
+        window.__dolapBootOk = true;
+        return;
+      }
+
+      if (act === 'toggle-allergy') {
+        const allergies = new Set(state.settings.allergies || []);
+        if (allergies.has(identifier)) allergies.delete(identifier);
+        else allergies.add(identifier);
+        state.settings.allergies = [...allergies];
+        save();
+        render();
+        return;
+      }
+
+      if (act === 'toggle-other-diet') {
+        customDietOpen = !customDietOpen;
+        const box = document.querySelector('#custom-diet-box');
+        if (box) box.hidden = !customDietOpen;
+        button.setAttribute('aria-pressed', String(customDietOpen));
+        return;
+      }
+
+      if (act === 'analyze-diet') {
+        const input = document.querySelector('#custom-diet-input');
+        const text = (input && input.value).trim() || '';
+        if (!text) { toast('Lütfen önce özel beslenme tarzınızı yazın.'); (input && input.focus)(); return; }
+        const low = norm(text);
+        let avoidWords = [];
+        let summary = 'Yüksek şekerli ve aşırı işlenmiş ürünler işaretlendi.';
+        if (low.includes('histamin')) {
+          avoidWords = ['peynir', 'yogurt', 'sucuk', 'salam', 'domates', 'salca'];
+          summary = 'Fermente süt ürünleri, şarküteri ve domates/salça bazlı gıdalar filtrelendi.';
+        } else if (low.includes('tuz') || low.includes('tansiyon')) {
+          avoidWords = ['salca', 'peynir', 'sucuk'];
+          summary = 'Yüksek sodyumlu salamura ve işlenmiş gıdalar filtrelendi.';
+        }
+        state.settings.customDietText = text;
+        state.settings.customDietAnalysis = { label: text, avoidWords, summary };
+        touch('Özel beslenme profili aktif edildi.');
+        return;
+      }
+
+      if (act === 'rename-shelf') {
+        const shelf = state.shelves.find(s => s.code === identifier);
+        if (!shelf) return;
+        modal('Bölme adını düzenle', `
+          <form class="stack" data-form="rename-shelf">
+            <input type="hidden" name="code" value="${esc(shelf.code)}">
+            <label class="field">Bölme adı<input name="title" required maxlength="40" value="${esc(shelf.title)}"></label>
+            <label class="field">Açıklama<input name="desc" maxlength="70" value="${esc(shelf.desc)}"></label>
+            ${submitBar('Kaydet')}
+          </form>`);
+        return;
+      }
+
+      if (act === 'delete-shelf' && state.shelves.length > 2) {
+        const fallbackShelf = state.shelves.find(s => s.code !== identifier); const fallback = fallbackShelf ? fallbackShelf.code : 'top';
+        state.stock.forEach(item => { if (item.shelf === identifier) item.shelf = fallback; });
+        state.shelves = state.shelves.filter(s => s.code !== identifier);
+        touch('Bölme kaldırıldı, içindeki ürünler diğer rafa aktarıldı.');
+        return;
+      }
+
+      if (act === 'invite-member') {
+        const code = state.settings.inviteCode || 'DLP-4829';
+        modal('Eve davet et', `
+          <div class="stack">
+            <p>Ev arkadaşlarınızı veya ailenizi ortak mutfak dolabına davet etmek için aşağıdaki kodu paylaşın:</p>
+            <div style="background:var(--card);border:1.5px dashed var(--deep);padding:1rem;border-radius:12px;text-align:center;">
+              <p class="kicker">Davet kodu</p>
+              <strong style="font:800 1.55rem/1.3 var(--display);color:var(--deep);letter-spacing:.06em;">${esc(code)}</strong>
+              <p class="small muted" style="margin-top:.35rem;">https://dolapdolu.app/davet/${esc(code)}</p>
+            </div>
+            <button type="button" class="btn primary" data-act="copy-invite" data-id="${esc(code)}">Bağlantıyı kopyala</button>
+          </div>`);
+        return;
+      }
+
+      if (act === 'copy-invite') {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(`https://dolapdolu.app/davet/${identifier}`); }
+        dialog.close();
+        toast('Davet bağlantısı panoya kopyalandı.');
+        return;
+      }
+
+      if (act === 'edit-member') {
+        modal('Üye adını düzenle', `
+          <form class="stack" data-form="edit-member">
+            <input type="hidden" name="oldName" value="${esc(identifier)}">
+            <label class="field">Yeni isim<input name="newName" required maxlength="35" value="${esc(identifier)}"></label>
+            ${submitBar('Güncelle')}
+          </form>`);
+        return;
+      }
+
+      if (act === 'remove-member' && state.settings.members.length > 1) {
+        state.settings.members = state.settings.members.filter(m => m !== identifier);
+        if (state.settings.active === identifier) state.settings.active = state.settings.members[0];
+        touch('Üye çıkarıldı.');
+        return;
+      }
+
+      if (act === 'legal-modal') {
+        openLegalModal(identifier);
+        return;
+      }
+
+      if (act === 'download-json-now') {
+        const exportPayload = {
+          exportedAt: new Date().toISOString(),
+          app: 'Dolap Dolu — Mutfak Asistanı',
+          version: state.version,
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dolap-dolu-verilerim-${day()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('Tüm verileriniz JSON dosyası olarak indirildi.');
+        return;
+      }
+
+      if (act === 'reset') {
+        modal('Demo verileri sıfırlansın mı?', `<form class="stack" data-form="reset"><p>Tüm veriler ilk açılıştaki örnek mutfağa döndürülecek.</p>${submitBar('Evet, sıfırla')}</form>`);
+      }
+    });
+
+    document.addEventListener('submit', event => {
+      const form = event.target;
+      const action = form.dataset.form;
+      if (!action) return;
+      event.preventDefault();
+      const data = new FormData(form);
+      const value = name => { const v = data.get(name); return String(v === null || v === undefined ? '' : v).trim(); };
+      const name = value('name');
+
+      if (action === 'shop' && name) {
+        state.list.push({ id: id(), name: capitalize(name), qty: Number(value('qty')) || 1, unit: value('unit') || 'Adet', source: 'Elle eklendi' });
+        selectedMarketIndex = 0;
+        touch('Haftalık alışveriş listesine eklendi.');
+      }
+
+      if (action === 'settings') {
+        state.settings.shopping = Number(value('shopping'));
+        selected = new Set([...selected].filter(identifier => state.stock.some(item => item.id === identifier && isCandidate(item))));
+        generated = false;
+        touch('Tercihler kaydedildi.');
+      }
+
+      if (action === 'add-shelf') {
+        const title = value('title');
+        const group = value('group');
+        if (title) {
+          state.shelves.push({
+            code: `custom_${Date.now()}`,
+            title,
+            desc: group === 'fridge' ? 'Özel buzdolabı bölmesi' : 'Özel mutfak modülü',
+            glyph: group === 'fridge' ? 'box' : 'jar',
+            cls: group === 'fridge' ? 'shelf-top' : 'shelf-pantry',
+            group
+          });
+          touch('Yeni bölme dolap düzenine eklendi.');
+        }
+      }
+
+      if (action === 'rename-shelf') {
+        const shelf = state.shelves.find(s => s.code === value('code'));
+        if (shelf) {
+          shelf.title = value('title');
+          shelf.desc = value('desc');
+          dialog.close();
+          touch('Bölme adı güncellendi.');
+        }
+      }
+
+      if (action === 'member' && name) {
+        if (state.settings.members.some(m => norm(m) === norm(name))) { toast('Bu isim zaten kayıtlı.'); return; }
+        state.settings.members.push(capitalize(name));
+        touch('Hane üyesi eklendi.');
+      }
+
+      if (action === 'edit-member') {
+        const oldName = value('oldName');
+        const newName = capitalize(value('newName'));
+        if (newName) {
+          state.settings.members = state.settings.members.map(m => m === oldName ? newName : m);
+          if (state.settings.active === oldName) state.settings.active = newName;
+          state.stock.forEach(i => { if (i.member === oldName) i.member = newName; });
+          dialog.close();
+          touch('Üye adı güncellendi.');
+        }
+      }
+
+      if (action === 'date') {
+        const item = state.stock.find(entry => entry.id === value('id'));
+        if (item) { item.expires = value('expires'); item.estimated = false; dialog.close(); touch('SKT güncellendi.'); }
+      }
+
+      if (action === 'scan') {
+        receipt.forEach(([rName, , qty, unit, price, , glyph], index) => {
+          const shelf = value(`shelf${index}`);
+          const proposed = value(`expires${index}`);
+          const item = {
+            id: id(),
+            name: rName,
+            shelf,
+            qty,
+            unit,
+            price,
+            glyph,
+            member: value('member'),
+            bought: day(),
+            expires: freezerDate(shelf, { shelf: 'top', expires: day(receipt[index][5]) }, proposed),
+            estimated: shelf !== 'utility' && proposed === day(receipt[index][5]),
+            used: 0
+          };
+          purchase(item, 'Migros');
+          state.stock.push(item);
+        });
+        notice(value('member'), `${receipt.length} fiş kalemini`, 'dolaba ekledi.');
+        filter = 'all';
+        dialog.close();
+        touch('Fişteki ürünler dolaba aktarıldı.');
+      }
+
+      if (action === 'product' && name) {
+        const former = state.stock.find(entry => entry.id === value('id'));
+        const shelf = value('shelf');
+        const unit = value('type') === 'piece' ? 'adet' : value('unit');
+        const expires = freezerDate(shelf, former, value('expires'));
+        const shelvesMap = getAllShelvesMap();
+        const item = {
+          ...former,
+          id: (former && former.id) || id(),
+          name: capitalize(name),
+          shelf,
+          qty: Number(value('qty')),
+          unit,
+          price: Number(value('price')),
+          member: value('member'),
+          bought: value('bought'),
+          expires,
+          estimated: !!expires && (expires === (former && former.expires) ? former.estimated : expires !== value('expires')),
+          glyph: (former && former.shelf) === shelf ? former.glyph : ((shelvesMap[shelf] && shelvesMap[shelf][2]) || 'box'),
+          used: (former && former.unit) === unit ? former.used || 0 : 0
+        };
+        if (!former) {
+          purchase(item, value('market'));
+          state.stock.push(item);
+          filter = 'all';
+          notice(item.member, item.name, 'aldı, dolaba ekledi.');
+        } else {
+          state.stock = state.stock.map(entry => entry.id === item.id ? item : entry);
+        }
+        dialog.close();
+        touch(former ? 'Ürün güncellendi.' : 'Ürün dolaba eklendi.');
+      }
+
+      if (action === 'contact-support') {
+        dialog.close();
+        toast('Destek talebiniz alındı. En kısa sürede e-posta ile dönüş yapılacaktır.');
+      }
+
+      if (action === 'save-cookies') {
+        state.settings.cookieAnalytics = Boolean(data.get('analytics'));
+        state.settings.cookiePersonalization = Boolean(data.get('personalization'));
+        dialog.close();
+        touch('Gizlilik ve çerez tercihleriniz kaydedildi.');
+      }
+
+      if (action === 'save-consent') {
+        state.settings.termsAccepted = true;
+        state.settings.explicitConsent = Boolean(data.get('explicitConsent'));
+        dialog.close();
+        touch('Kullanım koşulları ve açık rıza onayınız güncellendi.');
+      }
+
+      if (action === 'delete-all-data') {
+        localStorage.removeItem(key);
+        state = {
+          version: 10,
+          stock: [],
+          prices: [],
+          history: [],
+          wasted: [],
+          shelves: [...defaultFridgeShelves, ...defaultSeparateShelves],
+          list: [],
+          notices: [],
+          settings: {
+            theme: state.settings.theme || 'light',
+            members: ['Kullanıcı'],
+            active: 'Kullanıcı',
+            inviteCode: 'DLP-0000',
+            shopping: 6,
+            diets: ['Standart / Dengeli'],
+            allergies: [],
+            customDietText: '',
+            customDietAnalysis: null
+          }
+        };
+        filter = 'all';
+        selected.clear();
+        generated = false;
+        collapsedShelves.clear();
+        selectedChartSlice = { monthly: null, yearly: null };
+        dialog.close();
+        touch('Hesap ve tüm yerel veriler kalıcı olarak silindi.');
+      }
+
+      if (action === 'reset') {
+        state = demo();
+        filter = 'all';
+        selected.clear();
+        generated = false;
+        method = 0;
+        extras = '';
+        collapsedShelves.clear();
+        selectedChartSlice = { monthly: null, yearly: null };
+        dialog.close();
+        touch('Demo verileri sıfırlandı.');
+      }
+    });
+
+    document.addEventListener('input', event => {
+      const field = event.target;
+      if (field.id === 'extras') { extras = field.value; if (generated) { generated = false; document.querySelector('#recipes').innerHTML = chefResults(); } }
+      if (field.id === 'price-search') { priceQuery = field.value; document.querySelector('#price-rows').innerHTML = tableRows(); }
+    });
+
+    document.addEventListener('change', event => {
+      const field = event.target;
+      const form = field.form;
+      if (field.hasAttribute('data-receipt-file') && field.files && field.files[0]) {
+        const file = field.files[0];
+        const previewUrl = URL.createObjectURL(file);
+        renderParsedReceipt(previewUrl, file.name);
+        return;
+      }
+      if (field.id === 'report-month') {
+        selectedMonth = field.value;
+        render();
+        return;
+      }
+      if (field.id === 'market-filter') { marketFilter = field.value; document.querySelector('#price-rows').innerHTML = tableRows(); }
+      if (field.id === 'active-member') { state.settings.active = field.value; touch('Aktif üye değiştirildi.'); }
+      if (field.dataset.ingredient) {
+        if (field.checked) selected.add(field.dataset.ingredient);
+        else selected.delete(field.dataset.ingredient);
+        generated = false;
+        document.querySelector('#recipes').innerHTML = chefResults();
+      }
+      if (form && form.dataset && form.dataset.form === 'product' && field.name === 'type') {
+        const piece = field.value === 'piece';
+        const unitField = form.querySelector('[data-unit-field]');
+        if (unitField) unitField.hidden = piece;
+        if (form.elements.qty) {
+          form.elements.qty.min = piece ? '1' : '.01';
+          form.elements.qty.step = piece ? '1' : '.01';
+        }
+      }
+      if (form && form.dataset && form.dataset.form === 'product' && field.name === 'shelf') {
+        const utility = field.value === 'utility';
+        const dateField = form.querySelector('[data-date-field]');
+        if (dateField) dateField.hidden = utility;
+        if (form.elements.expires) {
+          form.elements.expires.required = !utility && field.value !== 'freezer';
+        }
+      }
+    });
+
+    /* İMLEÇ YANINDA GEZEN MİNİ ŞEF ŞAPKASI */
+    (function initChefCursor() {
+      const badge = document.querySelector('#chef-cursor');
+      if (!badge) return;
+      let targetX = -100, targetY = -100;
+      let currentX = -100, currentY = -100;
+      let active = false;
+
+      window.addEventListener('mousemove', e => {
+        targetX = e.clientX + 16;
+        targetY = e.clientY + 18;
+        const isTyping = e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+        if (isTyping) {
+          badge.classList.remove('visible');
+        } else if (!active) {
+          active = true;
+          badge.classList.add('visible');
+        } else {
+          badge.classList.add('visible');
+        }
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        badge.classList.remove('visible');
+      });
+
+      function tick() {
+        currentX += (targetX - currentX) * 0.22;
+        currentY += (targetY - currentY) * 0.22;
+        badge.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    window.addEventListener('hashchange', () => { try { render(); window.scrollTo(0, 0); } catch (e) { console.error(e); } });
+
+    function showMobileError(msg) {
+      try {
+        const target = document.querySelector('#main');
+        if (!target) return;
+        target.innerHTML = '<section class="panel stack" style="margin-top:1rem;">' +
+          '<h2>Mobilde sayfa başlatılırken hata oluştu</h2>' +
+          '<p class="small muted">' + String(msg || 'Bilinmeyen hata').replace(/[<>&"]/g, '') + '</p>' +
+          '<div class="actions">' +
+          '<button type="button" class="btn primary" onclick="try{localStorage.removeItem(\'dolap-dolu-v10\');}catch(e){}location.reload();">Yerel veriyi sıfırla ve aç</button>' +
+          '<button type="button" class="btn" onclick="location.reload();">Yeniden dene</button>' +
+          '</div></section>';
+      } catch (e) {}
+    }
+
+    window.addEventListener('error', function (ev) {
+      showMobileError((ev && ev.message) || 'Script hatası');
+    });
+
+    function safeBoot() {
+      try {
+        const brandMark = document.querySelector('#brand-mark');
+        if (brandMark) brandMark.innerHTML = icon('fridge');
+        save();
+        render();
+      } catch (err) {
+        console.error('Dolap Dolu boot error:', err);
+        showMobileError((err && err.message) || 'Bilinmeyen hata');
+      }
+    }
+    safeBoot();
+  </script>
+</body>
+</html>
